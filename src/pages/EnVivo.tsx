@@ -157,9 +157,9 @@ export function EnVivo() {
 
       <Seccion>
         <div className="seccion__cabecera">
-          <h2>Pronóstico</h2>
-          <Link to="/inteligencia" className="enlace-flecha">
-            Inteligencia
+          <h2>VacTy Predict</h2>
+          <Link to="/predict" className="enlace-flecha">
+            Ver todos los termos
           </Link>
         </div>
         <Pronostico contenedor={termo.contenedor} />

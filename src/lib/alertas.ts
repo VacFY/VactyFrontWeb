@@ -7,7 +7,7 @@ export const TEXTO_TIPO_ALERTA: Record<TipoAlerta, string> = {
   INVALID_READING: 'Lecturas inválidas del sensor',
   LOT_EXPIRING: 'Lote por vencer',
   LOT_EXPIRED: 'Lote vencido',
-  RISK_FORECAST: 'Aviso preventivo del pronóstico',
+  RISK_FORECAST: 'Aviso preventivo de VacTy Predict',
 };
 
 export const ICONO_TIPO_ALERTA: Record<TipoAlerta, string> = {
@@ -53,7 +53,7 @@ export function esDeLote(alerta: Pick<Alerta, 'type'>): boolean {
   return alerta.type === 'LOT_EXPIRING' || alerta.type === 'LOT_EXPIRED';
 }
 
-/** Aviso preventivo de VacTy Intelligence: la temperatura todavía está en rango. */
+/** Aviso preventivo de VacTy Predict: la temperatura todavía está en rango. */
 export function esPreventiva(alerta: Pick<Alerta, 'type'>): boolean {
   return alerta.type === 'RISK_FORECAST';
 }

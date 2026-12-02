@@ -1884,12 +1884,6 @@ input[type='file']::file-selector-button {
   font-size: 0.9rem;
   color: var(--marron-60);
 }
-.accesos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 2rem;
-  margin: 0 0 2.5rem;
-}
 .lista-simple {
   margin: 0 0 1rem;
   padding-left: 1.1rem;
@@ -2140,5 +2134,251 @@ textarea {
   }
   .cabecera__selector {
     max-width: 11rem;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   VacTy Intelligence: barra de módulos (1 Antes · Predict → 2 Durante ·
+   Incident → 3 Después · Report) y el resumen de sus tres módulos.
+   ══════════════════════════════════════════════════════════════ */
+
+.vi-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  padding-bottom: 0.9rem;
+  margin-bottom: 1.75rem;
+  border-bottom: 1px solid var(--marron-linea);
+}
+.vi-barra__marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--marron);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s;
+}
+.vi-barra__marca:hover {
+  background: var(--amarillo-suave);
+}
+.vi-barra__marca--activa,
+.vi-barra__marca--activa:hover {
+  background: var(--marron);
+  color: var(--amarillo);
+}
+/* Chispa de cuatro puntas: el signo de VacTy Intelligence. */
+.vi-barra__chispa {
+  width: 0.95rem;
+  height: 0.95rem;
+  background: currentColor;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+}
+.vi-barra__pasos {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.vi-barra__pasos li {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.vi-barra__pasos li + li::before {
+  content: '→';
+  color: var(--marron-60);
+  padding: 0 0.15rem;
+}
+.vi-paso {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.3rem 0.9rem 0.3rem 0.35rem;
+  border-radius: 999px;
+  color: var(--marron);
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+.vi-paso:hover {
+  background: var(--amarillo-suave);
+}
+.vi-paso--activo,
+.vi-paso--activo:hover {
+  background: var(--amarillo);
+}
+.vi-paso__numero {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  border: 2px solid var(--marron);
+  font-size: 0.82rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.vi-paso--activo .vi-paso__numero {
+  background: var(--marron);
+  color: var(--amarillo);
+}
+.vi-paso__texto {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+.vi-paso__momento {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--marron-60);
+}
+.vi-paso__nombre {
+  font-size: 0.93rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* ── Resumen: los tres módulos en columnas ──────────────────── */
+.modulos {
+  display: grid;
+  gap: 2.5rem;
+  margin: 0.5rem 0 3.5rem;
+}
+@media (min-width: 900px) {
+  .modulos {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0 2.5rem;
+  }
+}
+.modulo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding-top: 1.1rem;
+  border-top: 3px solid var(--marron);
+}
+.modulo__paso {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--marron-60);
+}
+.modulo__paso .vi-paso__numero {
+  background: var(--amarillo);
+  color: var(--marron);
+}
+.modulo__nombre {
+  margin: 0;
+  font-size: clamp(1.55rem, 3vw, 1.95rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+.modulo__pregunta {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.modulo__descripcion {
+  flex: 1;
+  margin: 0;
+  color: var(--marron-60);
+}
+.modulo__cifras {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0.4rem 0 0.6rem;
+}
+.cifra--chica {
+  min-width: 0;
+  padding-right: 1.25rem;
+  margin-right: 1.25rem;
+}
+.cifra--chica .cifra__valor {
+  font-size: 2.1rem;
+}
+.modulo__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+/* ── Cómo trabaja ───────────────────────────────────────────── */
+.garantias {
+  display: grid;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 900px) {
+  .garantias {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0 2.5rem;
+  }
+}
+.garantias li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-left: 1rem;
+  border-left: 3px solid var(--amarillo);
+}
+.garantias strong {
+  font-size: 1.05rem;
+}
+.garantias span {
+  color: var(--marron-60);
+}
+
+/* VacTy Predict: el termo elegido en la tabla. */
+.tabla tbody tr.tabla__fila--elegida {
+  background: var(--amarillo-suave);
+}
+
+@media (max-width: 560px) {
+  .vi-barra {
+    gap: 0.6rem;
+  }
+  /* Los tres módulos siempre a la vista: número arriba, nombre abajo. */
+  .vi-barra__pasos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+    overflow: visible;
+  }
+  .vi-barra__pasos li + li::before {
+    display: none;
+  }
+  .vi-barra__pasos li {
+    justify-content: center;
+  }
+  .vi-paso {
+    flex-direction: column;
+    gap: 0.25rem;
+    width: 100%;
+    padding: 0.4rem 0.25rem;
+    border-radius: 14px;
+    text-align: center;
+  }
+  .vi-paso__nombre {
+    font-size: 0.8rem;
   }
 }

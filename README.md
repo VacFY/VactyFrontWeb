@@ -30,8 +30,8 @@ Las animaciones usan componentes de [React Bits](https://reactbits.dev), copiado
 
 | Rol | Pantallas |
 |---|---|
-| Enfermera | **En vivo**, **Alertas**, **Inteligencia** (incidentes, informes y jornadas), **Historial**, **Lotes** y **Mis termos** (vincular y entregar) de los termos que tiene vinculados |
-| Supervisor | **Termos** (inicio: todos los termos, registrar, clave, desvincular, quién lo tuvo), las mismas pantallas para cualquier termo y, en **Inteligencia**, la revisión de expedientes, la aprobación de informes, los **Protocolos** y el gasto de IA del mes |
+| Enfermera | **En vivo**, **Alertas**, **Intelligence** (VacTy Predict, VacTy Incident y VacTy Report con sus jornadas), **Historial**, **Lotes** y **Mis termos** (vincular y entregar) de los termos que tiene vinculados |
+| Supervisor | **Termos** (inicio: todos los termos, registrar, clave, desvincular, quién lo tuvo), las mismas pantallas para cualquier termo y, en **Intelligence**, la revisión de expedientes, la aprobación de informes, los **Protocolos** y el gasto de IA del mes |
 
 Para hacer supervisor una cuenta, en Supabase (*SQL Editor*): `UPDATE credentials SET role = 'SUPERVISOR' WHERE user_dni = '<DNI>';`
 
@@ -56,15 +56,18 @@ Todo lo calcula el backend (módulo `intelligence`); la IA vive en el servidor y
 está apagada, sin presupuesto o falla, cada pantalla sigue funcionando con plantillas y lo indica ("Plantilla (sin IA)").
 Nada de esto decide si una vacuna se usa o se descarta.
 
-| Pantalla | Qué hace |
-|---|---|
-| **En vivo → Pronóstico** | Riesgo (bajo, medio, alto), qué indica, factores y procedimiento sugerido (en borrador hasta que salud lo apruebe). **Explicar el pronóstico** pide la explicación al backend |
-| **Alertas** | Nuevo tipo `RISK_FORECAST` (aviso preventivo, sin sirena). En las alertas de temperatura o sensor, **Investigar el incidente** abre su expediente |
-| **Inteligencia** | Pronóstico de todos los termos, incidentes por investigar o en revisión, informes en borrador y, para el supervisor, el estado y el gasto de la IA |
-| **Incidentes** y **Incidente #id** | Hechos calculados, lotes potencialmente expuestos, preguntas (la IA elige de una lista cerrada; sin IA, banco fijo), acciones y notas, análisis con hipótesis **no confirmadas** que citan evidencias (E1, E2…), envío a revisión y revisión del supervisor. Sin internet, las respuestas se guardan y se reenvían sin duplicarse |
-| **Jornadas** | Abrir y cerrar una jornada con las dosis por vacuna (solo totales) y generar su informe |
-| **Informes** y **Informe #id** | Informe de una jornada o de un periodo de hasta 7 días: cifras del sistema, secciones (IA, plantilla o personal), corrección como versión nueva, aprobación del supervisor y vista para imprimir |
-| **Protocolos** (supervisor) | Catálogo versionado: cargar una versión en borrador y aprobarla. Solo las aprobadas se citan en los expedientes |
+En el menú es **Intelligence**. Tiene tres módulos, en el orden en que acompañan a la vacunación; una barra arriba de
+todas sus pantallas los muestra así: **1 Antes · VacTy Predict → 2 Durante · VacTy Incident → 3 Después · VacTy Report**.
+
+| Módulo | Pregunta que responde | Pantallas |
+|---|---|---|
+| **VacTy Predict** (antes) | ¿Algún termo va a salir de rango? | `/predict`: riesgo de cada termo (bajo, medio, alto), qué indica, factores y procedimiento sugerido (en borrador hasta que salud lo apruebe); **Explicar el pronóstico** pide la explicación al backend. También en **En vivo** y como aviso preventivo `RISK_FORECAST` (banda "VACTY PREDICT", sin sirena) |
+| **VacTy Incident** (durante) | ¿Qué pasó cuando salió de rango? | `/incidentes` y `/incidentes/:id`: hechos calculados, lotes potencialmente expuestos, preguntas (la IA elige de una lista cerrada; sin IA, banco fijo), acciones y notas, análisis con hipótesis **no confirmadas** que citan evidencias (E1, E2…), envío a revisión y revisión del supervisor. Se abre desde **Alertas → Investigar con VacTy Incident**. Sin internet, las respuestas se guardan y se reenvían sin duplicarse |
+| **VacTy Report** (después) | ¿Cómo fue la jornada? | `/jornadas`: abrir y cerrar una jornada con las dosis por vacuna (solo totales). `/informes` y `/informes/:id`: informe de una jornada o de un periodo de hasta 7 días, cifras del sistema, secciones (IA, plantilla o personal), corrección como versión nueva, aprobación del supervisor y vista para imprimir |
+
+`/inteligencia` es el resumen de **VacTy Intelligence**: cada módulo con sus cifras de hoy, cómo trabaja y, para el
+supervisor, los **Protocolos** (catálogo versionado; solo las versiones aprobadas se citan en los expedientes) y el
+estado y gasto de la IA del mes.
 
 ## Correr en local
 
@@ -121,7 +124,7 @@ src/
   api/         cliente HTTP y endpoints del backend
   context/     sesión y rol, termos (lista, termo activo, vincular/entregar) y tiempo real (WebSockets, alarma, cola sin conexión)
   lib/         reglas: validaciones, termos y QR, alertas, lotes/VVM/FEFO, historial, siglas, formatos
-  components/  layout, banners de alarma y conexión, gráfico, selector VVM, leyenda
-  pages/       Acceso, En vivo, Alertas, Historial, Lotes, Termos, Cuenta, Inteligencia, Incidentes, Expediente,
-               Jornadas, Informes, Informe, Protocolos
+  components/  layout, barra de VacTy Intelligence, banners de alarma y conexión, gráfico, pronóstico, selector VVM, leyenda
+  pages/       Acceso, En vivo, Alertas, Historial, Lotes, Termos, Cuenta, Inteligencia (resumen de VacTy
+               Intelligence), Predict, Incidentes, Expediente, Jornadas, Informes, Informe, Protocolos
 ```

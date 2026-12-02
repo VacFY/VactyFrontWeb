@@ -4,9 +4,11 @@ import { mensajeDeError } from '../api/http';
 import type { InformeResumen } from '../api/inteligencia';
 import { crearInforme, listarInformes } from '../api/servicios';
 import { Seccion, Titulo } from '../components/Animados';
+import { BarraIntelligence } from '../components/Intelligence';
 import { Aviso, Campo } from '../components/Campo';
 import { useTermo } from '../context/TermoContext';
 import { aInputFechaHora, formatoFechaHora } from '../lib/format';
+import { MODULOS } from '../lib/inteligencia';
 import { nombreTermo } from '../lib/termo';
 
 export function Informes() {
@@ -44,10 +46,11 @@ export function Informes() {
 
   return (
     <>
-      <Titulo>Informes</Titulo>
+      <BarraIntelligence activo="report" />
+      <Titulo>VacTy Report</Titulo>
       <p className="subtitulo">
-        Informes técnicos de una jornada o de un periodo. Las cifras las calcula el sistema y cada corrección queda como
-        una versión nueva con su autor. Para el informe de una jornada, ciérrala en <Link to="/jornadas">Jornadas</Link>.
+        {MODULOS.report.descripcion} Cada corrección queda como una versión nueva con su autor. Para el informe de una
+        jornada, ciérrala en <Link to="/jornadas">Jornadas</Link>.
       </p>
 
       <Seccion

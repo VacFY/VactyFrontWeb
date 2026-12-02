@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { mensajeDeError } from '../api/http';
 import { abrirJornada, cerrarJornada, crearInforme, listarJornadas, listarVacunas, obtenerPerfil } from '../api/servicios';
 import type { Jornada, Vacuna } from '../api/tipos';
 import { Seccion, Titulo } from '../components/Animados';
+import { BarraIntelligence } from '../components/Intelligence';
 import { Aviso, Campo } from '../components/Campo';
 import { useTermo } from '../context/TermoContext';
 import { formatoFechaHora, formatoHora } from '../lib/format';
@@ -130,8 +131,15 @@ export function Jornadas() {
 
   return (
     <>
+      <BarraIntelligence activo="report" />
+      <p className="migas">
+        <Link to="/informes">VacTy Report</Link> / Jornadas
+      </p>
       <Titulo>Jornadas</Titulo>
-      <p className="subtitulo">Abre la jornada al empezar a vacunar con un termo y ciérrala al terminar: así sale su informe.</p>
+      <p className="subtitulo">
+        Abre la jornada al empezar a vacunar con un termo y ciérrala al terminar: VacTy Report arma su informe con las
+        dosis y las lecturas del sensor.
+      </p>
       {mensaje && <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>}
 
       {abiertas.map((j) => (

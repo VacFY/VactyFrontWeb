@@ -88,3 +88,51 @@ const dolar = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'USD
 export function formatoDolares(valor: number | null | undefined): string {
   return valor == null ? '—' : dolar.format(valor);
 }
+
+/* ── Los tres módulos de VacTy Intelligence ─────────────────────── */
+
+export type ClaveModulo = 'predict' | 'incident' | 'report';
+
+export type Modulo = {
+  clave: ClaveModulo;
+  /** Orden en el que acompañan a la vacunación: antes, durante y después. */
+  paso: 1 | 2 | 3;
+  momento: 'Antes' | 'Durante' | 'Después';
+  nombre: string;
+  /** La pregunta que responde, en palabras de quien vacuna. */
+  pregunta: string;
+  descripcion: string;
+  href: string;
+};
+
+export const MODULOS: Record<ClaveModulo, Modulo> = {
+  predict: {
+    clave: 'predict',
+    paso: 1,
+    momento: 'Antes',
+    nombre: 'VacTy Predict',
+    pregunta: '¿Algún termo va a salir de rango?',
+    descripcion: 'Anticipa con las lecturas del sensor si un termo va a salir de rango y sugiere qué revisar a tiempo.',
+    href: '/predict',
+  },
+  incident: {
+    clave: 'incident',
+    paso: 2,
+    momento: 'Durante',
+    nombre: 'VacTy Incident',
+    pregunta: '¿Qué pasó cuando salió de rango?',
+    descripcion: 'Arma el expediente de cada salida de rango: hechos del sistema, preguntas al personal y posibles causas.',
+    href: '/incidentes',
+  },
+  report: {
+    clave: 'report',
+    paso: 3,
+    momento: 'Después',
+    nombre: 'VacTy Report',
+    pregunta: '¿Cómo fue la jornada?',
+    descripcion: 'Resume la jornada o un periodo en un informe técnico con cifras calculadas por el sistema.',
+    href: '/informes',
+  },
+};
+
+export const LISTA_MODULOS: Modulo[] = [MODULOS.predict, MODULOS.incident, MODULOS.report];

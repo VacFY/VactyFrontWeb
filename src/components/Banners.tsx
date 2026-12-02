@@ -94,7 +94,7 @@ export function BannerAlarma() {
           <span className="alarma__icono" aria-hidden="true">
             !
           </span>
-          {critica ? 'ALERTA CRÍTICA' : preventiva ? 'PRONÓSTICO' : 'ALERTA'} · {alarma.title || textoTipo(alarma.type)}
+          {critica ? 'ALERTA CRÍTICA' : preventiva ? 'VACTY PREDICT' : 'ALERTA'} · {alarma.title || textoTipo(alarma.type)}
         </p>
         <p className="alarma__mensaje">{alarma.message}</p>
         {guia && (

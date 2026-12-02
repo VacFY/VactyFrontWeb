@@ -12,6 +12,7 @@ import {
   siguientesPreguntas,
 } from '../api/servicios';
 import { Seccion, Titulo } from '../components/Animados';
+import { BarraIntelligence } from '../components/Intelligence';
 import { Aviso, Campo } from '../components/Campo';
 import { useDni, useEsSupervisor } from '../context/SesionContext';
 import { formatoFechaHora, formatoHora, formatoRango, formatoTemp } from '../lib/format';
@@ -171,9 +172,10 @@ export function Expediente() {
   if (error) {
     return (
       <>
+        <BarraIntelligence activo="incident" />
         <Titulo>Incidente</Titulo>
         <Aviso tipo="error">{error}</Aviso>
-        <Link to="/incidentes" className="enlace-flecha">Volver a incidentes</Link>
+        <Link to="/incidentes" className="enlace-flecha">Volver a VacTy Incident</Link>
       </>
     );
   }
@@ -188,8 +190,9 @@ export function Expediente() {
 
   return (
     <>
+      <BarraIntelligence activo="incident" />
       <p className="migas">
-        <Link to="/incidentes">Incidentes</Link> / #{inc.id}
+        <Link to="/incidentes">VacTy Incident</Link> / Expediente #{inc.id}
       </p>
       <Titulo>{`Incidente #${inc.id} · termo ${inc.contenedor}`}</Titulo>
       <p className="subtitulo">

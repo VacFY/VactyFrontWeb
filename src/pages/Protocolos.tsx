@@ -3,6 +3,7 @@ import { mensajeDeError } from '../api/http';
 import type { Protocolo } from '../api/inteligencia';
 import { aprobarProtocolo, cargarProtocolo, listarProtocolos, obtenerProtocolo } from '../api/servicios';
 import { Seccion, Titulo } from '../components/Animados';
+import { BarraIntelligence } from '../components/Intelligence';
 import { Aviso, Campo } from '../components/Campo';
 import { useEsSupervisor } from '../context/SesionContext';
 import { formatoFechaHora } from '../lib/format';
@@ -89,10 +90,11 @@ export function Protocolos() {
 
   return (
     <>
+      <BarraIntelligence />
       <Titulo>Protocolos</Titulo>
       <p className="subtitulo">
         Fuentes de VacTy Intelligence. Solo las versiones <strong>aprobadas</strong> se citan en los expedientes. Los
-        procedimientos PRE-* son los que sugiere el pronóstico: mientras estén en borrador, la app los muestra como tales.
+        procedimientos PRE-* son los que sugiere VacTy Predict: mientras estén en borrador, la app los muestra como tales.
       </p>
       {mensaje && <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>}
 

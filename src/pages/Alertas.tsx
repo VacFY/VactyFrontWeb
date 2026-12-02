@@ -144,7 +144,7 @@ function ItemAlerta({ alerta, orden, onCambio }: { alerta: Alerta; orden: number
         {esInvestigable(alerta) && (
           <div className="acciones">
             <button type="button" className="boton boton--borde boton--chico" onClick={() => void investigar()} disabled={investigando}>
-              {investigando ? 'Abriendo el expediente…' : 'Investigar el incidente'}
+              {investigando ? 'Abriendo el expediente…' : 'Investigar con VacTy Incident'}
             </button>
           </div>
         )}

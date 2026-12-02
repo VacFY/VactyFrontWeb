@@ -56,7 +56,7 @@ export function Layout() {
     ) : undefined;
 
   const alertas = { label: 'Alertas', href: '/alertas', extra: contador, ariaLabel: activas ? `Alertas, ${activas} activas` : undefined };
-  const inteligencia = { label: 'Inteligencia', href: '/inteligencia' };
+  const inteligencia = { label: 'Intelligence', href: '/inteligencia', ariaLabel: 'VacTy Intelligence' };
   const items = supervisor
     ? [
         { label: 'Termos', href: '/termos' },
@@ -74,8 +74,8 @@ export function Layout() {
         { label: 'Lotes', href: '/lotes' },
         { label: 'Mis termos', href: '/termos' },
       ];
-  // Incidentes, informes, jornadas y protocolos cuelgan de Inteligencia en la navegación.
-  const seccionActiva = /^\/(incidentes|informes|jornadas|protocolos)(\/|$)/.test(pathname) ? '/inteligencia' : pathname;
+  // VacTy Predict, Incident y Report (con jornadas y protocolos) cuelgan de VacTy Intelligence en la navegación.
+  const seccionActiva = /^\/(predict|incidentes|informes|jornadas|protocolos)(\/|$)/.test(pathname) ? '/inteligencia' : pathname;
 
   async function cerrar() {
     setSaliendo(true);

@@ -4,11 +4,12 @@ import { mensajeDeError } from '../api/http';
 import type { EstadoIncidente, IncidenteResumen } from '../api/inteligencia';
 import { listarIncidentes } from '../api/servicios';
 import { Titulo } from '../components/Animados';
+import { BarraIntelligence } from '../components/Intelligence';
 import { Aviso, Campo } from '../components/Campo';
 import { useEsSupervisor } from '../context/SesionContext';
 import { useTermo } from '../context/TermoContext';
 import { formatoFechaHora, formatoTemp } from '../lib/format';
-import { claseEstadoIncidente, TEXTO_CAUSA, TEXTO_ESTADO_INCIDENTE } from '../lib/inteligencia';
+import { claseEstadoIncidente, MODULOS, TEXTO_CAUSA, TEXTO_ESTADO_INCIDENTE } from '../lib/inteligencia';
 import { nombreTermo } from '../lib/termo';
 
 type Filtro = 'POR_INVESTIGAR' | 'EN_REVISION' | 'REVISADO' | 'TODOS';
@@ -58,10 +59,10 @@ export function Incidentes() {
 
   return (
     <>
-      <Titulo>Incidentes</Titulo>
+      <BarraIntelligence activo="incident" />
+      <Titulo>VacTy Incident</Titulo>
       <p className="subtitulo">
-        Cada salida de rango abre un expediente con los hechos calculados por el sistema. La enfermera responde las
-        preguntas y el supervisor lo revisa.
+        {MODULOS.incident.descripcion} La enfermera responde las preguntas y el supervisor revisa el expediente.
       </p>
 
       <div className="barra-filtros">

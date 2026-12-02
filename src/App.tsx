@@ -15,6 +15,7 @@ import { Informes } from './pages/Informes';
 import { Inteligencia } from './pages/Inteligencia';
 import { Jornadas } from './pages/Jornadas';
 import { Lotes } from './pages/Lotes';
+import { Predict } from './pages/Predict';
 import { Protocolos } from './pages/Protocolos';
 import { Termos } from './pages/Termos';
 
@@ -69,6 +70,7 @@ export function App() {
               <Route path="termos" element={<Termos />} />
               <Route path="cuenta" element={<Cuenta />} />
               <Route path="inteligencia" element={<Inteligencia />} />
+              <Route path="predict" element={<Predict />} />
               <Route path="incidentes" element={<Incidentes />} />
               <Route path="incidentes/:id" element={<Expediente />} />
               <Route path="informes" element={<Informes />} />

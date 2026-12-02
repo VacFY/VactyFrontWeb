@@ -4,6 +4,7 @@ import { mensajeDeError } from '../api/http';
 import type { ClaveSeccion, Informe as InformeApi, VersionInforme } from '../api/inteligencia';
 import { aprobarInforme, corregirInforme, obtenerInforme, urlInformeHtml, versionesInforme } from '../api/servicios';
 import { Seccion, Titulo } from '../components/Animados';
+import { BarraIntelligence } from '../components/Intelligence';
 import { Aviso, Campo } from '../components/Campo';
 import { useEsSupervisor } from '../context/SesionContext';
 import { formatoFechaHora } from '../lib/format';
@@ -99,9 +100,10 @@ export function Informe() {
   if (error) {
     return (
       <>
+        <BarraIntelligence activo="report" />
         <Titulo>Informe</Titulo>
         <Aviso tipo="error">{error}</Aviso>
-        <Link to="/informes" className="enlace-flecha">Volver a informes</Link>
+        <Link to="/informes" className="enlace-flecha">Volver a VacTy Report</Link>
       </>
     );
   }
@@ -114,8 +116,9 @@ export function Informe() {
 
   return (
     <>
+      <BarraIntelligence activo="report" />
       <p className="migas">
-        <Link to="/informes">Informes</Link> / {r.scopeType === 'JORNADA' ? `Jornada #${r.jornadaId}` : `Periodo #${r.id}`}
+        <Link to="/informes">VacTy Report</Link> / {r.scopeType === 'JORNADA' ? `Jornada #${r.jornadaId}` : `Periodo #${r.id}`}
       </p>
       <Titulo>{`Informe del termo ${r.contenedor}`}</Titulo>
       <p className="subtitulo">
