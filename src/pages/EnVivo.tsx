@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Aparecer, Numero, Seccion, TemperaturaRodante, Titulo } from '../components/Animados';
 import { Aviso } from '../components/Campo';
 import { GraficoTemperatura } from '../components/GraficoTemperatura';
+import { Pronostico } from '../components/Pronostico';
 import Aurora from '../components/reactbits/Aurora/Aurora';
 import ShinyText from '../components/reactbits/ShinyText/ShinyText';
 import { DIAS_POR_VENCER, MS_SENSOR_SIN_SENAL } from '../config';
@@ -153,6 +154,16 @@ export function EnVivo() {
           </dl>
         </div>
       </section>
+
+      <Seccion>
+        <div className="seccion__cabecera">
+          <h2>Pronóstico</h2>
+          <Link to="/inteligencia" className="enlace-flecha">
+            Inteligencia
+          </Link>
+        </div>
+        <Pronostico contenedor={termo.contenedor} />
+      </Seccion>
 
       {termo.activeLots === 0 && (
         <Aviso tipo="info">

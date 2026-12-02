@@ -6,13 +6,13 @@
   # Vite 8 requiere Node 20.19+ o 22.12+.
   NODE_VERSION = "22"
   # Los WebSockets no pasan por el proxy de Netlify: van directo al backend.
-  VITE_WS_URL = "wss://vacfybackend.onrender.com"
+  VITE_WS_URL = "wss://130.131.98.235"
 
-# REST: Netlify reenvía /api al backend. Así la cookie de sesión es del mismo sitio
+# REST: Netlify reenvía /api al backend (VM con nginx y HTTPS). Así la cookie de sesión es del mismo sitio
 # (Safari y Firefox bloquean cookies de terceros).
 [[redirects]]
   from = "/api/*"
-  to = "https://vacfybackend.onrender.com/api/:splat"
+  to = "https://130.131.98.235/api/:splat"
   status = 200
   force = true
 

@@ -56,21 +56,26 @@ export function Layout() {
     ) : undefined;
 
   const alertas = { label: 'Alertas', href: '/alertas', extra: contador, ariaLabel: activas ? `Alertas, ${activas} activas` : undefined };
+  const inteligencia = { label: 'Inteligencia', href: '/inteligencia' };
   const items = supervisor
     ? [
         { label: 'Termos', href: '/termos' },
         { label: 'En vivo', href: '/' },
         alertas,
+        inteligencia,
         { label: 'Historial', href: '/historial' },
         { label: 'Lotes', href: '/lotes' },
       ]
     : [
         { label: 'En vivo', href: '/' },
         alertas,
+        inteligencia,
         { label: 'Historial', href: '/historial' },
         { label: 'Lotes', href: '/lotes' },
         { label: 'Mis termos', href: '/termos' },
       ];
+  // Incidentes, informes, jornadas y protocolos cuelgan de Inteligencia en la navegación.
+  const seccionActiva = /^\/(incidentes|informes|jornadas|protocolos)(\/|$)/.test(pathname) ? '/inteligencia' : pathname;
 
   async function cerrar() {
     setSaliendo(true);
@@ -88,7 +93,7 @@ export function Layout() {
           <PillNav
             logo="/favicon.svg"
             logoText="VacTy"
-            activeHref={pathname}
+            activeHref={seccionActiva}
             baseColor="#390f07"
             pillColor="#ffde59"
             pillTextColor="#390f07"

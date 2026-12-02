@@ -1,9 +1,26 @@
+import { API_URL } from '../config';
 import { solicitar } from './http';
+import type {
+  ClaveSeccion,
+  EstadoIA,
+  Explicacion,
+  Expediente,
+  IncidenteResumen,
+  Informe,
+  InformeResumen,
+  Prediccion,
+  Protocolo,
+  Respuesta,
+  TurnoPreguntas,
+  VersionInforme,
+} from './inteligencia';
 import type {
   Alerta,
   Asignacion,
   ClaveTermo,
+  DosisJornada,
   FiltroAlertas,
+  Jornada,
   LecturaCodigo,
   Lectura,
   LoteApi,
@@ -132,3 +149,112 @@ export function listarLecturas(contenedor: string, desde: Date, hasta: Date, sig
 
 /** El backend devuelve como máximo 1000 lecturas por consulta. */
 export const MAX_LECTURAS_POR_CONSULTA = 1000;
+
+// ── Jornadas ───────────────────────────────────────────────────
+export function listarJornadas(contenedor?: string) {
+  return solicitar<Jornada[]>(`/api/v1/jornadas${contenedor ? `?contenedor=${ruta(contenedor)}` : ''}`);
+}
+
+export function abrirJornada(contenedor: string, establecimiento: string) {
+  return solicitar<Jornada>('/api/v1/jornadas', { method: 'POST', body: { contenedor, establecimiento } });
+}
+
+export function cerrarJornada(id: number, doses: DosisJornada[], observaciones: string) {
+  return solicitar<Jornada>(`/api/v1/jornadas/${id}/close`, { method: 'PATCH', body: { doses, observaciones } });
+}
+
+// ── VacTy Intelligence ─────────────────────────────────────────
+const IA = '/api/v1/intelligence';
+
+export function estadoIA() {
+  return solicitar<EstadoIA>(`${IA}/status`);
+}
+
+export function obtenerPrediccion(contenedor: string, signal?: AbortSignal) {
+  return solicitar<Prediccion>(`${IA}/predictions/${ruta(contenedor)}`, { signal });
+}
+
+export function explicarPrediccion(contenedor: string) {
+  return solicitar<Explicacion>(`${IA}/predictions/${ruta(contenedor)}/explanation`, { method: 'POST' });
+}
+
+export function listarIncidentes(contenedor?: string) {
+  return solicitar<IncidenteResumen[]>(`${IA}/incidents${contenedor ? `?contenedor=${ruta(contenedor)}` : ''}`);
+}
+
+export function abrirIncidente(alertId: number) {
+  return solicitar<Expediente>(`${IA}/incidents`, { method: 'POST', body: { alertId } });
+}
+
+export function obtenerExpediente(id: number) {
+  return solicitar<Expediente>(`${IA}/incidents/${id}`, { mensajes: { 404: 'El incidente no existe.' } });
+}
+
+export function siguientesPreguntas(id: number) {
+  return solicitar<TurnoPreguntas>(`${IA}/incidents/${id}/questions/next`, { method: 'POST' });
+}
+
+export function responderPreguntas(id: number, answers: Respuesta[]) {
+  return solicitar<Expediente>(`${IA}/incidents/${id}/answers`, { method: 'POST', body: { answers } });
+}
+
+export function registrarEvidencia(id: number, kind: 'ACCION' | 'NOTA', description: string, clientId: string) {
+  return solicitar<Expediente>(`${IA}/incidents/${id}/evidence`, { method: 'POST', body: { kind, description, clientId } });
+}
+
+export function analizarIncidente(id: number) {
+  return solicitar<Expediente>(`${IA}/incidents/${id}/analysis`, { method: 'POST' });
+}
+
+export function enviarARevision(id: number) {
+  return solicitar<Expediente>(`${IA}/incidents/${id}/submit`, { method: 'POST' });
+}
+
+export function revisarIncidente(id: number, notes: string) {
+  return solicitar<Expediente>(`${IA}/incidents/${id}/review`, { method: 'POST', body: { notes } });
+}
+
+export function listarInformes(contenedor?: string) {
+  return solicitar<InformeResumen[]>(`${IA}/reports${contenedor ? `?contenedor=${ruta(contenedor)}` : ''}`);
+}
+
+export function crearInforme(datos: { jornadaId: number } | { contenedor: string; from?: string; to?: string }) {
+  return solicitar<Informe>(`${IA}/reports`, { method: 'POST', body: datos });
+}
+
+export function obtenerInforme(id: number, version?: number) {
+  return solicitar<Informe>(`${IA}/reports/${id}${version ? `?version=${version}` : ''}`, { mensajes: { 404: 'El informe no existe.' } });
+}
+
+export function versionesInforme(id: number) {
+  return solicitar<VersionInforme[]>(`${IA}/reports/${id}/versions`);
+}
+
+export function corregirInforme(id: number, sections: { key: ClaveSeccion; text: string }[], note: string) {
+  return solicitar<Informe>(`${IA}/reports/${id}`, { method: 'PUT', body: { sections, note } });
+}
+
+export function aprobarInforme(id: number) {
+  return solicitar<Informe>(`${IA}/reports/${id}/approve`, { method: 'POST' });
+}
+
+/** Vista para imprimir (HTML del backend): se abre en otra pestaña con la misma sesión. */
+export function urlInformeHtml(id: number, version?: number) {
+  return `${API_URL}${IA}/reports/${id}/html${version ? `?version=${version}` : ''}`;
+}
+
+export function listarProtocolos() {
+  return solicitar<Protocolo[]>(`${IA}/protocols`);
+}
+
+export function obtenerProtocolo(id: number) {
+  return solicitar<Protocolo>(`${IA}/protocols/${id}`);
+}
+
+export function cargarProtocolo(datos: { code: string; kind: 'PROTOCOLO' | 'PROCEDIMIENTO'; title: string; source: string; content: string }) {
+  return solicitar<Protocolo>(`${IA}/protocols`, { method: 'POST', body: datos });
+}
+
+export function aprobarProtocolo(id: number) {
+  return solicitar<Protocolo>(`${IA}/protocols/${id}/approve`, { method: 'POST' });
+}

@@ -2,7 +2,7 @@
 
 Panel web de VacTy. La **enfermera** vincula el termo que lleva con su código y su clave, ve su temperatura en vivo, recibe la alarma cuando sale de rango y controla sus lotes. El **supervisor** de la microred ve todos los termos, los registra, entrega sus claves y sabe quién tiene cada uno.
 
-React 19 + TypeScript + Vite. Consume el backend VacfyBackend (en local, `http://localhost:8080`; desplegado, `https://vacfybackend.onrender.com`).
+React 19 + TypeScript + Vite. Consume el backend VacfyBackend (en local, `http://localhost:8080`; desplegado, `https://130.131.98.235`, una VM con nginx y HTTPS).
 
 ## Diseño
 
@@ -30,8 +30,8 @@ Las animaciones usan componentes de [React Bits](https://reactbits.dev), copiado
 
 | Rol | Pantallas |
 |---|---|
-| Enfermera | **En vivo**, **Alertas**, **Historial**, **Lotes** y **Mis termos** (vincular y entregar) de los termos que tiene vinculados |
-| Supervisor | **Termos** (inicio: todos los termos, registrar, clave, desvincular, quién lo tuvo) y las mismas pantallas para cualquier termo |
+| Enfermera | **En vivo**, **Alertas**, **Inteligencia** (incidentes, informes y jornadas), **Historial**, **Lotes** y **Mis termos** (vincular y entregar) de los termos que tiene vinculados |
+| Supervisor | **Termos** (inicio: todos los termos, registrar, clave, desvincular, quién lo tuvo), las mismas pantallas para cualquier termo y, en **Inteligencia**, la revisión de expedientes, la aprobación de informes, los **Protocolos** y el gasto de IA del mes |
 
 Para hacer supervisor una cuenta, en Supabase (*SQL Editor*): `UPDATE credentials SET role = 'SUPERVISOR' WHERE user_dni = '<DNI>';`
 
@@ -50,6 +50,22 @@ Para hacer supervisor una cuenta, en Supabase (*SQL Editor*): `UPDATE credential
 
 Las siglas usadas en cada pantalla se explican en una leyenda al pie (y al pasar el cursor sobre ellas).
 
+## VacTy Intelligence
+
+Todo lo calcula el backend (módulo `intelligence`); la IA vive en el servidor y solo explica, pregunta y redacta. Si
+está apagada, sin presupuesto o falla, cada pantalla sigue funcionando con plantillas y lo indica ("Plantilla (sin IA)").
+Nada de esto decide si una vacuna se usa o se descarta.
+
+| Pantalla | Qué hace |
+|---|---|
+| **En vivo → Pronóstico** | Riesgo (bajo, medio, alto), qué indica, factores y procedimiento sugerido (en borrador hasta que salud lo apruebe). **Explicar el pronóstico** pide la explicación al backend |
+| **Alertas** | Nuevo tipo `RISK_FORECAST` (aviso preventivo, sin sirena). En las alertas de temperatura o sensor, **Investigar el incidente** abre su expediente |
+| **Inteligencia** | Pronóstico de todos los termos, incidentes por investigar o en revisión, informes en borrador y, para el supervisor, el estado y el gasto de la IA |
+| **Incidentes** y **Incidente #id** | Hechos calculados, lotes potencialmente expuestos, preguntas (la IA elige de una lista cerrada; sin IA, banco fijo), acciones y notas, análisis con hipótesis **no confirmadas** que citan evidencias (E1, E2…), envío a revisión y revisión del supervisor. Sin internet, las respuestas se guardan y se reenvían sin duplicarse |
+| **Jornadas** | Abrir y cerrar una jornada con las dosis por vacuna (solo totales) y generar su informe |
+| **Informes** y **Informe #id** | Informe de una jornada o de un periodo de hasta 7 días: cifras del sistema, secciones (IA, plantilla o personal), corrección como versión nueva, aprobación del supervisor y vista para imprimir |
+| **Protocolos** (supervisor) | Catálogo versionado: cargar una versión en borrador y aprobarla. Solo las aprobadas se citan en los expedientes |
+
 ## Correr en local
 
 Requisitos: Node 20.19 o superior y el backend corriendo. No se usa Docker.
@@ -64,7 +80,7 @@ npm run dev        # http://localhost:8000
 ```
 
 - El front **debe** correr en el puerto 8000: es el único origen local que acepta el CORS del backend (`ALLOWED_ORIGINS`).
-- En desarrollo, Vite reenvía `/api` y `/ws` a `http://localhost:8080` (ver `vite.config.ts`). Para usar el backend desplegado: `BACKEND_URL=https://vacfybackend.onrender.com npm run dev` (el de Render se duerme: la primera petición puede tardar hasta un minuto).
+- En desarrollo, Vite reenvía `/api` y `/ws` a `http://localhost:8080` (ver `vite.config.ts`). Para usar el backend desplegado: `BACKEND_URL=https://130.131.98.235 npm run dev`.
 - Si el inicio de sesión funciona pero la siguiente petición responde 401 (Safari no guarda cookies `Secure` en http), arranca el backend con `COOKIE_SECURE=false`.
 
 Otros comandos:
@@ -79,8 +95,8 @@ npm run preview    # sirve dist/ en http://localhost:8000 con el mismo proxy
 
 1. Compilar con `npm run build` y publicar `dist/`. En **Netlify** basta con conectar el repositorio: `netlify.toml` ya define el build, la versión de Node, `VITE_WS_URL` y el proxy de `/api`. En Vercel lo hace `vercel.json`.
 2. **REST**: el hosting reenvía `/api/*` al backend para que la cookie `access-token` sea del mismo sitio (Safari y Firefox bloquean cookies de terceros).
-3. **WebSockets**: los hostings estáticos no los reenvían, así que van directo a `VITE_WS_URL=wss://vacfybackend.onrender.com`. Como ahí no viaja la cookie, antes de cada conexión el front pide un ticket de un solo uso (`POST /api/v1/authentication/ws-ticket`, por el proxy y con la cookie) y abre `wss://…/ws/alerts?ticket=…`.
-4. **En el backend**, agrega el dominio del front a `ALLOWED_ORIGINS` (admite comodines, p. ej. `https://*.netlify.app`). Sin esto, el backend responde 403 a las peticiones y a los WebSockets.
+3. **WebSockets**: los hostings estáticos no los reenvían, así que van directo a `VITE_WS_URL=wss://130.131.98.235`. Como ahí no viaja la cookie, antes de cada conexión el front pide un ticket de un solo uso (`POST /api/v1/authentication/ws-ticket`, por el proxy y con la cookie) y abre `wss://…/ws/alerts?ticket=…`.
+4. **En el backend**, agrega el dominio del front a `ALLOWED_ORIGINS` (admite comodines, p. ej. `https://*.netlify.app`). Sin esto, el backend responde 403 a las peticiones y a los WebSockets. Hoy la VM acepta `https://vacty.netlify.app` y `http://localhost:8000`.
 
 Variables (ver `.env.example`):
 
@@ -106,5 +122,6 @@ src/
   context/     sesión y rol, termos (lista, termo activo, vincular/entregar) y tiempo real (WebSockets, alarma, cola sin conexión)
   lib/         reglas: validaciones, termos y QR, alertas, lotes/VVM/FEFO, historial, siglas, formatos
   components/  layout, banners de alarma y conexión, gráfico, selector VVM, leyenda
-  pages/       Acceso, En vivo, Alertas, Historial, Lotes, Termos, Cuenta
+  pages/       Acceso, En vivo, Alertas, Historial, Lotes, Termos, Cuenta, Inteligencia, Incidentes, Expediente,
+               Jornadas, Informes, Informe, Protocolos
 ```

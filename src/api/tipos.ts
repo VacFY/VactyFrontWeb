@@ -156,7 +156,9 @@ export type TipoAlerta =
   | 'SENSOR_OFFLINE'
   | 'INVALID_READING'
   | 'LOT_EXPIRING'
-  | 'LOT_EXPIRED';
+  | 'LOT_EXPIRED'
+  /** Aviso preventivo de VacTy Intelligence: el pronóstico indica una posible salida de rango. */
+  | 'RISK_FORECAST';
 export type SeveridadAlerta = 'WARNING' | 'CRITICAL';
 export type EstadoAlerta = 'ACTIVE' | 'ACKNOWLEDGED' | 'RESOLVED';
 export type FiltroAlertas = 'OPEN' | EstadoAlerta | 'ALL';
@@ -209,4 +211,23 @@ export interface LecturaEnVivo {
   contenedor: string;
   temperatura: number | null;
   humedad: number | null;
+}
+
+// ── Jornadas ───────────────────────────────────────────────────
+export interface DosisJornada {
+  vaccineId: number;
+  doses: number;
+}
+
+export interface Jornada {
+  id: number;
+  contenedor: string;
+  establecimiento: string;
+  responsableId: string;
+  status: 'ABIERTA' | 'CERRADA';
+  startedAt: string;
+  endedAt: string | null;
+  observaciones: string | null;
+  doses: DosisJornada[];
+  totalDoses: number;
 }

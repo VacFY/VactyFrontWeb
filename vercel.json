@@ -1,6 +1,6 @@
 {
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://vacfybackend.onrender.com/api/:path*" },
+    { "source": "/api/:path*", "destination": "https://130.131.98.235/api/:path*" },
     { "source": "/((?!assets/|favicon.svg|manifest.webmanifest|sw.js|workbox-).*)", "destination": "/index.html" }
   ]
 }

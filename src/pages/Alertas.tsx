@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { esErrorDeConexion, mensajeDeError } from '../api/http';
-import { cerrarLote, listarAlertas } from '../api/servicios';
+import { abrirIncidente, cerrarLote, listarAlertas } from '../api/servicios';
 import type { Alerta, FiltroAlertas } from '../api/tipos';
 import { Aparecer, Numero, Titulo } from '../components/Animados';
 import { Aviso, Campo } from '../components/Campo';
@@ -12,6 +12,7 @@ import { useTermo } from '../context/TermoContext';
 import { useTiempoReal } from '../context/TiempoRealContext';
 import {
   cumpleFiltro,
+  esInvestigable,
   guiaAlerta,
   iconoTipo,
   ordenarAlertas,
@@ -27,7 +28,9 @@ import { nombreTermo, rangoDe } from '../lib/termo';
 function ItemAlerta({ alerta, orden, onCambio }: { alerta: Alerta; orden: number; onCambio(): void }) {
   const { marcarVista } = useTiempoReal();
   const { termos, recargarPronto } = useTermo();
+  const navigate = useNavigate();
   const [enviando, setEnviando] = useState(false);
+  const [investigando, setInvestigando] = useState(false);
   const [mensaje, setMensaje] = useState<{ tipo: 'error' | 'info' | 'exito'; texto: string } | null>(null);
   const critica = alerta.severity === 'CRITICAL';
   const termo = termos.find((t) => t.contenedor === alerta.contenedor);
@@ -43,6 +46,19 @@ function ItemAlerta({ alerta, orden, onCambio }: { alerta: Alerta; orden: number
       setMensaje({ tipo: 'error', texto: mensajeDeError(e) });
     } finally {
       setEnviando(false);
+    }
+  }
+
+  /** Abre (o recupera) el expediente del incidente de esta alerta. */
+  async function investigar() {
+    setInvestigando(true);
+    setMensaje(null);
+    try {
+      const exp = await abrirIncidente(alerta.id);
+      navigate(`/incidentes/${exp.incident.id}`);
+    } catch (e) {
+      setMensaje({ tipo: 'error', texto: mensajeDeError(e) });
+      setInvestigando(false);
     }
   }
 
@@ -125,6 +141,13 @@ function ItemAlerta({ alerta, orden, onCambio }: { alerta: Alerta; orden: number
         )}
         {alerta.resolutionMessage && <p className="evento__resolucion">✓ {alerta.resolutionMessage}</p>}
         {mensaje && <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>}
+        {esInvestigable(alerta) && (
+          <div className="acciones">
+            <button type="button" className="boton boton--borde boton--chico" onClick={() => void investigar()} disabled={investigando}>
+              {investigando ? 'Abriendo el expediente…' : 'Investigar el incidente'}
+            </button>
+          </div>
+        )}
         {alerta.status !== 'RESOLVED' && (
           <div className="acciones">
             {alerta.status === 'ACTIVE' && (

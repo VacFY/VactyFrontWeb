@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { mensajeDeError } from '../api/http';
 import { useTermo } from '../context/TermoContext';
 import { useTiempoReal } from '../context/TiempoRealContext';
-import { guiaAlerta, suenaSirena, textoTipo } from '../lib/alertas';
+import { esPreventiva, guiaAlerta, suenaSirena, textoTipo } from '../lib/alertas';
 import { formatoFechaHora } from '../lib/format';
 import { useEnLinea } from '../lib/hooks';
 import { SIGLAS, siglasEnTexto } from '../lib/siglas';
@@ -69,6 +69,7 @@ export function BannerAlarma() {
 
   if (!alarma) return null;
   const critica = alarma.severity === 'CRITICAL';
+  const preventiva = esPreventiva(alarma);
   const rango = rangoDe(termos.find((t) => t.contenedor === alarma.contenedor));
   const guia = guiaAlerta(alarma, rango.minTemp);
   const sirena = suenaSirena(alarma);
@@ -87,13 +88,13 @@ export function BannerAlarma() {
   }
 
   return (
-    <section className={`alarma${critica ? ' alarma--critica' : ''}`} role="alert" aria-live="assertive">
+    <section className={`alarma${critica ? ' alarma--critica' : preventiva ? ' alarma--preventiva' : ''}`} role="alert" aria-live="assertive">
       <div className="alarma__cuerpo">
         <p className="alarma__titulo">
           <span className="alarma__icono" aria-hidden="true">
             !
           </span>
-          {critica ? 'ALERTA CRÍTICA' : 'ALERTA'} · {alarma.title || textoTipo(alarma.type)}
+          {critica ? 'ALERTA CRÍTICA' : preventiva ? 'PRONÓSTICO' : 'ALERTA'} · {alarma.title || textoTipo(alarma.type)}
         </p>
         <p className="alarma__mensaje">{alarma.message}</p>
         {guia && (

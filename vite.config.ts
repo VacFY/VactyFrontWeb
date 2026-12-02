@@ -6,7 +6,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '');
   // En desarrollo el front llama a /api y /ws en su mismo origen y Vite los reenvía al backend local
   // (./mvnw spring-boot:run en VacfyBackend). Así la cookie de sesión es del mismo sitio.
-  // El backend solo acepta el origen http://localhost:8000. Para usar el de Render: BACKEND_URL=https://vacfybackend.onrender.com
+  // El backend solo acepta el origen http://localhost:8000. Para usar el desplegado: BACKEND_URL=https://130.131.98.235
   const backend = env.BACKEND_URL || 'http://localhost:8080';
 
   return {

@@ -7,8 +7,15 @@ import { Ingresar, Registro } from './pages/Acceso';
 import { Alertas } from './pages/Alertas';
 import { Cuenta } from './pages/Cuenta';
 import { EnVivo } from './pages/EnVivo';
+import { Expediente } from './pages/Expediente';
 import { Historial } from './pages/Historial';
+import { Incidentes } from './pages/Incidentes';
+import { Informe } from './pages/Informe';
+import { Informes } from './pages/Informes';
+import { Inteligencia } from './pages/Inteligencia';
+import { Jornadas } from './pages/Jornadas';
 import { Lotes } from './pages/Lotes';
+import { Protocolos } from './pages/Protocolos';
 import { Termos } from './pages/Termos';
 
 function PantallaCarga() {
@@ -61,6 +68,13 @@ export function App() {
               <Route path="lotes" element={<Lotes />} />
               <Route path="termos" element={<Termos />} />
               <Route path="cuenta" element={<Cuenta />} />
+              <Route path="inteligencia" element={<Inteligencia />} />
+              <Route path="incidentes" element={<Incidentes />} />
+              <Route path="incidentes/:id" element={<Expediente />} />
+              <Route path="informes" element={<Informes />} />
+              <Route path="informes/:id" element={<Informe />} />
+              <Route path="jornadas" element={<Jornadas />} />
+              <Route path="protocolos" element={<Protocolos />} />
               <Route path="termo" element={<Navigate to="/termos" replace />} />
             </Route>
           </Route>
