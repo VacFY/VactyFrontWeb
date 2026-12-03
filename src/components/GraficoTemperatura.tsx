@@ -91,8 +91,12 @@ export function GraficoTemperatura({ puntos, min, max, alto = 280, conFecha = fa
         </ComposedChart>
       </ResponsiveContainer>
       <p className="grafico__leyenda">
-        <span className="grafico__muestra grafico__muestra--rango" /> Rango seguro ({min} a {max} °C)
-        <span className="grafico__muestra grafico__muestra--linea" /> Temperatura
+        <span className="grafico__leyenda-item">
+          <span className="grafico__muestra grafico__muestra--rango" /> Rango seguro ({min} a {max} °C)
+        </span>
+        <span className="grafico__leyenda-item">
+          <span className="grafico__muestra grafico__muestra--linea" /> Temperatura
+        </span>
       </p>
     </div>
   );

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { esErrorDeConexion, mensajeDeError } from '../api/http';
-import { Aparecer, Numero, Seccion, Titulo } from '../components/Animados';
+import { Aparecer, Numero, Titulo } from '../components/Animados';
 import { ariaCampo, Aviso, Campo } from '../components/Campo';
 import { GraficoTemperatura } from '../components/GraficoTemperatura';
 import { useDni } from '../context/SesionContext';
@@ -159,12 +159,16 @@ export function Historial() {
 
   return (
     <>
-      <Titulo>Historial de temperatura</Titulo>
-      <p className="subtitulo">
-        El sensor registra la temperatura automáticamente. Aquí la ves resumida cada {MINUTOS_POR_INTERVALO} minutos.
-      </p>
+      <div className="pagina-cabecera">
+        <div className="pagina-cabecera__texto">
+          <Titulo>Historial de temperatura</Titulo>
+          <p className="subtitulo">
+            El sensor registra la temperatura automáticamente. Aquí la ves resumida cada {MINUTOS_POR_INTERVALO} minutos.
+          </p>
+        </div>
+      </div>
 
-      <Seccion as="section" className="barra-filtros">
+      <section className="barra-filtros barra-filtros--tarjeta">
         <div className="segmentos" role="radiogroup" aria-label="Periodo">
           {(Object.keys(TEXTO_PRESET) as Preset[]).map((p) => (
             <button
@@ -199,11 +203,11 @@ export function Historial() {
             </button>
           </form>
         ) : (
-          <button type="button" className="boton boton--borde" onClick={actualizar} disabled={cargando}>
+          <button type="button" className="boton boton--borde boton--chico" onClick={actualizar} disabled={cargando}>
             {cargando ? 'Consultando…' : 'Actualizar'}
           </button>
         )}
-      </Seccion>
+      </section>
 
       {cargando && <p className="cargando">Consultando lecturas…</p>}
       {error && <Aviso tipo="error">{error}</Aviso>}
@@ -254,8 +258,11 @@ export function Historial() {
           </section>
 
           <Aparecer>
-          <Seccion as="section">
-            <h2>Gráfico</h2>
+          <section className="panel">
+            <div className="panel__cabecera">
+              <h2>Gráfico</h2>
+              <span className="etiqueta">{nombreTermo(termo)}</span>
+            </div>
             {resumen.lecturasValidas > 0 ? (
               <GraficoTemperatura
                 puntos={consulta.intervalos.map((i) => ({ t: i.inicio, temperatura: i.promedio }))}
@@ -268,13 +275,16 @@ export function Historial() {
               <p className="vacio">No hay lecturas en este periodo.</p>
             )}
             <p className="campo__ayuda">Los cortes en la línea son periodos sin lecturas (sensor apagado o sin señal).</p>
-          </Seccion>
+          </section>
           </Aparecer>
 
           {resumen.lecturasValidas > 0 && (
           <Aparecer orden={1}>
-          <Seccion as="section">
-            <h2>Registro cada {MINUTOS_POR_INTERVALO} minutos</h2>
+          <section className="panel">
+            <div className="panel__cabecera">
+              <h2>Registro cada {MINUTOS_POR_INTERVALO} minutos</h2>
+              <span className="etiqueta">{filas.length} intervalos</span>
+            </div>
             <div className="tabla-contenedor">
               <table className="tabla">
                 <thead>
@@ -302,7 +312,15 @@ export function Historial() {
                         <td>{formatoTemp(i.max)}</td>
                         <td>{formatoHumedad(i.humedad)}</td>
                         <td>{i.cantidad}</td>
-                        <td>{i.cantidad === 0 ? 'Sin datos' : fuera ? 'Fuera de rango' : 'En rango'}</td>
+                        <td>
+                          {i.cantidad === 0 ? (
+                            <span className="chip">Sin datos</span>
+                          ) : fuera ? (
+                            <span className="chip chip--peligro">Fuera de rango</span>
+                          ) : (
+                            <span className="chip chip--ok">En rango</span>
+                          )}
+                        </td>
                       </tr>
                     );
                   })}
@@ -327,7 +345,7 @@ export function Historial() {
                 </button>
               </nav>
             )}
-          </Seccion>
+          </section>
           </Aparecer>
           )}
         </>

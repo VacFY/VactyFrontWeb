@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { esErrorDeConexion, mensajeDeError } from '../api/http';
 import { cerrarLote, leerCodigo, listarVacunas, lotesDelTermo, lotesPorVencer, registrarLote } from '../api/servicios';
 import type { LecturaCodigo, LoteApi, OrigenLote, Vacuna } from '../api/tipos';
-import { Aparecer, Numero, Seccion, Titulo } from '../components/Animados';
+import { Aparecer, Numero, Titulo } from '../components/Animados';
 import { ariaCampo, Aviso, Campo } from '../components/Campo';
 import { IlustracionVvm } from '../components/IlustracionVvm';
 import HoldButton from '../components/reactbits/HoldButton/HoldButton';
@@ -225,8 +225,11 @@ function FormularioLote({
   const vacuna = vacunas.find((v) => String(v.id) === datos.vacunaId);
 
   return (
-    <Seccion as="form" className="formulario" onSubmit={enviar} noValidate>
-      <h2>Registrar lote que sale en el termo</h2>
+    <section className="panel panel--destacado">
+      <div className="panel__cabecera">
+        <h2>Registrar lote que sale en el termo</h2>
+      </div>
+      <form className="formulario" onSubmit={enviar} noValidate>
 
       <div className="fila-campos fila-campos--abajo">
         <Campo
@@ -321,7 +324,8 @@ function FormularioLote({
           Cancelar
         </button>
       </div>
-    </Seccion>
+      </form>
+    </section>
   );
 }
 
@@ -492,7 +496,7 @@ function TarjetaLote({
             <span className={`chip chip--lote-${estado}`}>{TEXTO_ESTADO_LOTE[estado]}</span>
             {usarPrimero && <span className="chip chip--primero">Usar primero</span>}
           </div>
-          <dl className="datos datos--compactos">
+          <dl className="datos datos--caja">
             <div>
               <dt>Vencimiento</dt>
               <dd>
@@ -528,16 +532,18 @@ function TarjetaLote({
           {caducado && (
             <Aviso tipo="error">Vencido: retíralo del termo y regístralo como descartado. Ya no cuenta para el rango.</Aviso>
           )}
-          <details className="lote__foto">
-            <summary>Cuidados de {lote.vaccine.name}</summary>
-            <CuidadosVacuna vacuna={lote.vaccine} />
-          </details>
-          {local.fotoVvm && (
+          <div className="lote__detalles-grupo">
             <details className="lote__foto">
-              <summary>Ver foto del VVM</summary>
-              <img src={local.fotoVvm} alt={`Foto del VVM del lote ${lote.lotNumber}`} />
+              <summary>Cuidados de {lote.vaccine.name}</summary>
+              <CuidadosVacuna vacuna={lote.vaccine} />
             </details>
-          )}
+            {local.fotoVvm && (
+              <details className="lote__foto">
+                <summary>Ver foto del VVM</summary>
+                <img src={local.fotoVvm} alt={`Foto del VVM del lote ${lote.lotNumber}`} />
+              </details>
+            )}
+          </div>
           {verificando ? (
             <PanelVerificacion lote={lote} local={local} onGuardar={onGuardarLocal} onCerrar={() => setVerificando(false)} />
           ) : (
@@ -606,8 +612,10 @@ function PorVencerTodos({ umbral }: { umbral: number }) {
   }, [umbral]);
 
   return (
-    <Seccion>
-      <h2>Por vencer en {umbral} días, en todos los termos</h2>
+    <section className="panel" style={{ marginTop: '2rem' }}>
+      <div className="panel__cabecera">
+        <h2>Por vencer en {umbral} días, en todos los termos</h2>
+      </div>
       {error && <Aviso tipo="error">{error}</Aviso>}
       {!lista && !error && <p className="cargando">Cargando…</p>}
       {lista && lista.length === 0 && <p className="vacio">Ningún lote vence en ese plazo.</p>}
@@ -642,7 +650,7 @@ function PorVencerTodos({ umbral }: { umbral: number }) {
           </table>
         </div>
       )}
-    </Seccion>
+    </section>
   );
 }
 
@@ -707,12 +715,30 @@ export function Lotes() {
 
   return (
     <>
-      <Titulo>Lotes de vacunas</Titulo>
-      <p className="subtitulo">
-        {termo ? `Lotes de ${nombreTermo(termo)}, ordenados por ` : 'Ordenados por '}
-        <Sigla s="FEFO" />: arriba, lo que vence primero. El rango de alarma del termo se calcula con sus lotes. Antes de
-        vacunar, verifica el vencimiento y el <Sigla s="VVM" />.
-      </p>
+      <div className="pagina-cabecera">
+        <div className="pagina-cabecera__texto">
+          <Titulo>Lotes de vacunas</Titulo>
+          <p className="subtitulo">
+            {termo ? `Lotes de ${nombreTermo(termo)}, ordenados por ` : 'Ordenados por '}
+            <Sigla s="FEFO" />: arriba, lo que vence primero. El rango de alarma del termo se calcula con sus lotes. Antes de
+            vacunar, verifica el vencimiento y el <Sigla s="VVM" />.
+          </p>
+        </div>
+        {termo && !registrando && (
+          <div className="pagina-cabecera__accion">
+            <button
+              type="button"
+              className="boton boton--primario"
+              onClick={() => {
+                setAviso(null);
+                setRegistrando(true);
+              }}
+            >
+              Registrar lote
+            </button>
+          </div>
+        )}
+      </div>
 
       {!termo ? (
         <Aviso tipo="info">
@@ -743,7 +769,7 @@ export function Lotes() {
           {desdeCache && <Aviso tipo="alerta">Sin conexión: lista guardada el {formatoFechaHora(desdeCache)}.</Aviso>}
           {error && <Aviso tipo="error">{error}</Aviso>}
 
-          {registrando ? (
+          {registrando && (
             <FormularioLote
               key={termo.contenedor}
               contenedor={termo.contenedor}
@@ -763,20 +789,9 @@ export function Lotes() {
                 recargarPronto();
               }}
             />
-          ) : (
-            <button
-              type="button"
-              className="boton boton--primario"
-              onClick={() => {
-                setAviso(null);
-                setRegistrando(true);
-              }}
-            >
-              Registrar lote
-            </button>
           )}
 
-          <div className="barra-filtros">
+          <div className="barra-filtros barra-filtros--tarjeta">
             <div className="segmentos" role="radiogroup" aria-label="Filtrar lotes">
               {(Object.keys(TEXTO_FILTRO) as Filtro[]).map((f) => (
                 <button

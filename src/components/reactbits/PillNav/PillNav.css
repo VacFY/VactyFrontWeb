@@ -19,8 +19,8 @@
   display: flex;
   align-items: center;
   height: var(--nav-h);
-  background: #390f070a;
-  box-shadow: inset 0 0 0 1px #390f071a;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px #390f071f, 0 2px 6px -2px #390f070d;
   border-radius: 9999px;
 }
 

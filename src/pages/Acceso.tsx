@@ -14,7 +14,7 @@ import { validarContrasena, validarDni, validarTextoPerfil } from '../lib/valida
 
 const reducirMovimiento = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
-function MarcoAcceso({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+function MarcoAcceso({ titulo, subtitulo, children }: { titulo: string; subtitulo: string; children: React.ReactNode }) {
   return (
     <div className="acceso">
       <aside className="acceso__visual">
@@ -60,7 +60,10 @@ function MarcoAcceso({ titulo, children }: { titulo: string; children: React.Rea
       </aside>
       <main className="acceso__panel">
         <div className="acceso__formulario">
-          <Titulo>{titulo}</Titulo>
+          <div className="acceso__cabecera">
+            <Titulo>{titulo}</Titulo>
+            <p className="acceso__subtitulo">{subtitulo}</p>
+          </div>
           {children}
           <Leyenda siglas={['DNI']} />
         </div>
@@ -153,7 +156,7 @@ export function Ingresar() {
   }
 
   return (
-    <MarcoAcceso titulo="Iniciar sesión">
+    <MarcoAcceso titulo="Iniciar sesión" subtitulo="Accede con tu DNI y contraseña.">
       <form onSubmit={enviar} noValidate className="formulario">
         {!enLinea && <Aviso tipo="alerta">Necesitas internet para iniciar sesión.</Aviso>}
         <CampoDni valor={dni} onChange={setDni} error={errores.dni} />
@@ -224,7 +227,7 @@ export function Registro() {
   }
 
   return (
-    <MarcoAcceso titulo="Crear cuenta">
+    <MarcoAcceso titulo="Crear cuenta" subtitulo="Registra tus datos para gestionar tus termos.">
       <form onSubmit={enviar} noValidate className="formulario">
         {!enLinea && <Aviso tipo="alerta">Necesitas internet para crear tu cuenta.</Aviso>}
         <div className="fila-campos">

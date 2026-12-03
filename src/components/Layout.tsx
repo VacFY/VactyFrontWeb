@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useSesion, useUsuario } from '../context/SesionContext';
 import { useTermo } from '../context/TermoContext';
@@ -9,7 +9,15 @@ import { nombreTermo } from '../lib/termo';
 import { Aviso } from './Campo';
 import { BannerAlarma, BannerConexion } from './Banners';
 import BellToggle from './reactbits/BellToggle/BellToggle';
-import PillNav from './reactbits/PillNav/PillNav';
+
+const ICONOS: Record<string, string> = {
+  '/termos': 'M8 3h8v4H8z M6 7h12v14H6z M9 11h6 M9 15h6',
+  '/': 'M3 12h4l3-8 4 16 3-8h4',
+  '/alertas': 'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9 M10 21h4',
+  '/inteligencia': 'M4 19V9 M10 19V4 M16 19v-6 M22 19V7',
+  '/historial': 'M3 11a9 9 0 1 1 3 8 M3 4v7h7 M12 7v5l3 2',
+  '/lotes': 'm3 7 9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10 M7 5l9 4',
+};
 
 /** Termo que se muestra en En vivo, Historial y Lotes: selector cuando hay más de uno. */
 function SelectorTermo() {
@@ -45,6 +53,7 @@ export function Layout() {
   const enLinea = useEnLinea();
   const { pathname } = useLocation();
   const [saliendo, setSaliendo] = useState(false);
+  const reducirMovimiento = useReducedMotion();
   const supervisor = usuario.rol === 'SUPERVISOR';
 
   const activas = alertasAbiertas.filter((a) => a.status === 'ACTIVE').length;
@@ -56,7 +65,7 @@ export function Layout() {
     ) : undefined;
 
   const alertas = { label: 'Alertas', href: '/alertas', extra: contador, ariaLabel: activas ? `Alertas, ${activas} activas` : undefined };
-  const inteligencia = { label: 'Intelligence', href: '/inteligencia', ariaLabel: 'VacTy Intelligence' };
+  const inteligencia = { label: 'Inteligencia', href: '/inteligencia', ariaLabel: 'VacTy Intelligence' };
   const items = supervisor
     ? [
         { label: 'Termos', href: '/termos' },
@@ -88,18 +97,42 @@ export function Layout() {
 
   return (
     <div className="app">
+      <a className="saltar-contenido" href="#contenido">Saltar al contenido</a>
+      <aside className="navegacion">
+        <Link to={supervisor ? '/termos' : '/'} className="navegacion__marca" aria-label="VacTy, inicio">
+          <img src="/favicon.svg" width="40" height="40" alt="" />
+          <span>VacTy<small>Cadena de frío</small></span>
+        </Link>
+        <p className="navegacion__etiqueta">Espacio de trabajo</p>
+        <nav aria-label="Navegación principal" className="navegacion__links">
+          {items.map((item) => (
+            <Link key={item.href} to={item.href}
+              className={`navegacion__link${seccionActiva === item.href ? ' navegacion__link--activo' : ''}`}
+              aria-label={'ariaLabel' in item ? item.ariaLabel : undefined}
+              aria-current={seccionActiva === item.href ? 'page' : undefined}>
+              <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d={ICONOS[item.href]} />
+              </svg>
+              <span>{item.label}</span>
+              {'extra' in item && item.extra}
+            </Link>
+          ))}
+        </nav>
+        <div className="navegacion__pie">
+          <span className="navegacion__etiqueta">Tu espacio VacTy</span>
+          <Link to="/cuenta" className="navegacion__cuenta" aria-current={pathname === '/cuenta' ? 'page' : undefined}>
+            <span className="navegacion__avatar" aria-hidden="true">{(usuario.nombre ?? usuario.dni).slice(0, 1).toUpperCase()}</span>
+            <span><strong>{usuario.nombre ?? usuario.dni}</strong><small>{supervisor ? 'Supervisor' : 'Enfermera'} · Mi cuenta</small></span>
+          </Link>
+          <button type="button" className="boton boton--borde" onClick={cerrar} disabled={saliendo}>
+            {saliendo ? 'Cerrando sesión…' : 'Cerrar sesión'}
+          </button>
+        </div>
+      </aside>
+      <div className="espacio-trabajo">
       <header className="cabecera">
         <div className="cabecera__fila">
-          <PillNav
-            logo="/favicon.svg"
-            logoText="VacTy"
-            activeHref={seccionActiva}
-            baseColor="#390f07"
-            pillColor="#ffde59"
-            pillTextColor="#390f07"
-            hoveredPillTextColor="#ffde59"
-            items={items}
-          />
+          <div className="cabecera__ubicacion"><span>Panel de control</span><strong>{items.find((item) => item.href === seccionActiva)?.label ?? 'Mi cuenta'}</strong></div>
           <div className="cabecera__acciones">
             <SelectorTermo />
             <span className={`chip ${enLinea ? 'chip--ok' : 'chip--peligro'}`} title={enLinea ? 'En línea' : 'Sin internet'}>
@@ -120,19 +153,12 @@ export function Layout() {
               badge={false}
               className="cabecera__sonido"
             />
-            <Link to="/cuenta" className="cabecera__usuario" title="Mi cuenta">
-              {usuario.nombre ?? usuario.dni}
-              <small>{supervisor ? 'Supervisor' : 'Enfermera'}</small>
-            </Link>
-            <button type="button" className="boton boton--borde boton--chico" onClick={cerrar} disabled={saliendo}>
-              Cerrar sesión
-            </button>
           </div>
         </div>
       </header>
       <BannerConexion />
       <BannerAlarma />
-      <main className="contenido">
+      <main className="contenido" id="contenido" tabIndex={-1}>
         {perdido && (
           <div className="aviso-cerrable">
             <Aviso tipo="alerta">{perdido}</Aviso>
@@ -149,13 +175,15 @@ export function Layout() {
         )}
         <motion.div
           key={pathname}
-          initial={{ opacity: 0, y: 14 }}
+          initial={reducirMovimiento ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: reducirMovimiento ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
         >
           <Outlet />
         </motion.div>
       </main>
+      <footer className="pie-app">VacTy <span>Monitoreo y gestión de la cadena de frío</span></footer>
+      </div>
     </div>
   );
 }

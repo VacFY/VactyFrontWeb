@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Aparecer, Numero, Seccion, TemperaturaRodante, Titulo } from '../components/Animados';
+import { Aparecer, Numero, TemperaturaRodante, Titulo } from '../components/Animados';
 import { Aviso } from '../components/Campo';
 import { GraficoTemperatura } from '../components/GraficoTemperatura';
 import { Pronostico } from '../components/Pronostico';
@@ -110,38 +110,47 @@ export function EnVivo() {
 
   return (
     <>
+      <div className="pagina-cabecera">
+        <div className="pagina-cabecera__texto">
+          <h1 className="titulo-pagina">Monitoreo en vivo</h1>
+          <p className="subtitulo">Temperatura, estado del sensor y alertas de {nombreTermo(termo)}, en un solo lugar.</p>
+        </div>
+        <Link to="/historial" className="boton boton--borde">Consultar historial</Link>
+      </div>
       <section className={`hero hero--${clave}`} aria-label="Temperatura del termo" aria-live="polite">
         <div className="hero__fondo">
           <Aurora colorStops={AURORA[clave]} amplitude={1.1} blend={0.55} speed={0.6} />
         </div>
         <div className="hero__contenido">
-          <p className="hero__vivo">
-            <span className={`punto-estado punto-estado--${cerrado ? 'desconectado' : estadoSensor}`} aria-hidden="true" />
-            {cerrado ? (
-              <span>Fuera de uso · sin lecturas nuevas</span>
-            ) : estadoSensor === 'conectado' ? (
-              <ShinyText text={TEXTO_CONEXION.conectado} color="#fff3c2" shineColor="#ffffff" speed={2.4} />
-            ) : (
-              <span>{TEXTO_CONEXION[estadoSensor]}</span>
-            )}
-            <span className="hero__termo">
-              {nombreTermo(termo)} · código {termo.contenedor}
-            </span>
-          </p>
+          <div className="hero__principal">
+            <p className="hero__vivo">
+              <span className={`punto-estado punto-estado--${cerrado ? 'desconectado' : estadoSensor}`} aria-hidden="true" />
+              {cerrado ? (
+                <span>Fuera de uso · sin lecturas nuevas</span>
+              ) : estadoSensor === 'conectado' ? (
+                <ShinyText text={TEXTO_CONEXION.conectado} color="#fff3c2" shineColor="#ffffff" speed={2.4} />
+              ) : (
+                <span>{TEXTO_CONEXION[estadoSensor]}</span>
+              )}
+              <span className="hero__termo">
+                {nombreTermo(termo)} · código {termo.contenedor}
+              </span>
+            </p>
 
-          <div className="hero__temperatura">
-            {esNumero(ultima?.temperatura) ? (
-              <TemperaturaRodante valor={ultima.temperatura} color="#fffbea" />
-            ) : (
-              <span className="hero__vacia">— °C</span>
-            )}
-            <span className="solo-lectores">{formatoTemp(ultima?.temperatura)}</span>
+            <div className="hero__temperatura">
+              {esNumero(ultima?.temperatura) ? (
+                <TemperaturaRodante valor={ultima.temperatura} color="#fffbea" />
+              ) : (
+                <span className="hero__vacia">— °C</span>
+              )}
+              <span className="solo-lectores">{formatoTemp(ultima?.temperatura)}</span>
+            </div>
+            <p className="hero__estado">
+              {cerrado ? cierre.titulo : sinSenal ? 'Sensor sin señal' : TEXTO_ESTADO_TEMPERATURA[estado]}
+            </p>
+
+            <BarraRango temp={sinSenal ? null : ultima?.temperatura} min={rango.minTemp} max={rango.maxTemp} />
           </div>
-          <p className="hero__estado">
-            {cerrado ? cierre.titulo : sinSenal ? 'Sensor sin señal' : TEXTO_ESTADO_TEMPERATURA[estado]}
-          </p>
-
-          <BarraRango temp={sinSenal ? null : ultima?.temperatura} min={rango.minTemp} max={rango.maxTemp} />
 
           <dl className="hero__datos">
             <div>
@@ -176,8 +185,8 @@ export function EnVivo() {
         </Aparecer>
       )}
 
-      <Seccion>
-        <div className="seccion__cabecera">
+      <section className="panel panel--destacado">
+        <div className="panel__cabecera">
           <h2>VacTy Predict</h2>
           <Link to="/predict" className="enlace-flecha">
             Ver todos los termos
@@ -188,7 +197,7 @@ export function EnVivo() {
         ) : (
           <Pronostico contenedor={termo.contenedor} />
         )}
-      </Seccion>
+      </section>
 
       {cierre?.tipo === 'sin_vacunas' && (
         <Aviso tipo="info">
@@ -197,9 +206,9 @@ export function EnVivo() {
         </Aviso>
       )}
 
-      <div className="dos-columnas">
-        <Seccion>
-          <div className="seccion__cabecera">
+      <div className="tablero-grid">
+        <section className="panel">
+          <div className="panel__cabecera">
             <h2>Alertas abiertas</h2>
             <Link to="/alertas" className="enlace-flecha">
               Ver todas
@@ -229,10 +238,10 @@ export function EnVivo() {
               ))}
             </ol>
           )}
-        </Seccion>
+        </section>
 
-        <Seccion>
-          <div className="seccion__cabecera">
+        <section className="panel">
+          <div className="panel__cabecera">
             <h2>Lotes</h2>
             <Link to="/lotes" className="enlace-flecha">
               Ver lotes
@@ -259,18 +268,18 @@ export function EnVivo() {
                 </div>
               </div>
               {proximo && (
-                <p className={proximo.daysToExpiry <= DIAS_POR_VENCER ? 'texto-peligro' : undefined}>
+                <p className={proximo.daysToExpiry <= DIAS_POR_VENCER ? 'aviso aviso--error' : 'aviso aviso--info'}>
                   Vence primero: <strong>{proximo.vaccine}</strong> lote {proximo.lotNumber}, el{' '}
                   {formatoFecha(proximo.expiryDate)}.
                 </p>
               )}
             </>
           )}
-        </Seccion>
+        </section>
       </div>
 
-      <Seccion>
-        <div className="seccion__cabecera">
+      <section className="panel">
+        <div className="panel__cabecera">
           <h2>Últimos 30 minutos</h2>
           <Link to="/historial" className="enlace-flecha">
             Ver historial
@@ -281,7 +290,7 @@ export function EnVivo() {
         ) : (
           <p className="vacio">Todavía no hay suficientes lecturas para el gráfico.</p>
         )}
-      </Seccion>
+      </section>
     </>
   );
 }

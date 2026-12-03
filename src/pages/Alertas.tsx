@@ -237,10 +237,14 @@ export function Alertas() {
 
   return (
     <>
-      <Titulo>Alertas</Titulo>
-      <p className="subtitulo">
-        Lo que pasó con la temperatura y los lotes de {termos.length === 1 ? nombreTermo(termos[0]) : 'tus termos'}.
-      </p>
+      <div className="pagina-cabecera">
+        <div className="pagina-cabecera__texto">
+          <Titulo>Alertas</Titulo>
+          <p className="subtitulo">
+            Lo que pasó con la temperatura y los lotes de {termos.length === 1 ? nombreTermo(termos[0]) : 'tus termos'}.
+          </p>
+        </div>
+      </div>
 
       {termos.length === 0 && (
         <Aviso tipo="info">
@@ -269,7 +273,7 @@ export function Alertas() {
         </div>
       </div>
 
-      <div className="barra-filtros">
+      <div className="barra-filtros barra-filtros--tarjeta">
         <div className="segmentos" role="radiogroup" aria-label="Mostrar alertas">
           {(Object.keys(TEXTO_FILTRO_ALERTAS) as FiltroAlertas[]).map((f) => (
             <button
@@ -284,24 +288,26 @@ export function Alertas() {
             </button>
           ))}
         </div>
-        {termos.length > 1 && (
-          <Campo id="filtro-termo" etiqueta="Termo">
-            <select id="filtro-termo" value={contenedor} onChange={(e) => setContenedor(e.target.value)}>
-              <option value="">Todos</option>
-              {termos.map((t) => (
-                <option key={t.contenedor} value={t.contenedor}>
-                  {nombreTermo(t)} ({t.contenedor})
-                </option>
-              ))}
-            </select>
-          </Campo>
-        )}
-        <button type="button" className="boton boton--borde boton--chico" onClick={() => void cargar()} disabled={cargando}>
-          <span className={cargando ? 'girando' : undefined} aria-hidden="true">
-            ↻
-          </span>
-          {cargando ? 'Actualizando…' : 'Actualizar'}
-        </button>
+        <div className="barra-filtros__controles">
+          {termos.length > 1 && (
+            <Campo id="filtro-termo" etiqueta="Termo">
+              <select id="filtro-termo" value={contenedor} onChange={(e) => setContenedor(e.target.value)}>
+                <option value="">Todos</option>
+                {termos.map((t) => (
+                  <option key={t.contenedor} value={t.contenedor}>
+                    {nombreTermo(t)} ({t.contenedor})
+                  </option>
+                ))}
+              </select>
+            </Campo>
+          )}
+          <button type="button" className="boton boton--borde boton--chico" onClick={() => void cargar()} disabled={cargando}>
+            <span className={cargando ? 'girando' : undefined} aria-hidden="true">
+              ↻
+            </span>
+            {cargando ? 'Actualizando…' : 'Actualizar'}
+          </button>
+        </div>
       </div>
 
       {desdeCache && <Aviso tipo="alerta">Sin conexión: lista guardada el {formatoFechaHora(desdeCache)}.</Aviso>}

@@ -317,11 +317,13 @@ export function Inteligencia() {
   return (
     <>
       <BarraIntelligence />
-      <Titulo>VacTy Intelligence</Titulo>
+      <div className="pagina-cabecera"><div className="pagina-cabecera__texto">
+      <Titulo>Inteligencia de la cadena de frío</Titulo>
       <p className="subtitulo">
         Acompaña cada termo antes, durante y después de vacunar: anticipa el riesgo, investiga lo que pasó y resume la
         jornada.
       </p>
+      </div></div>
       {error && <Aviso tipo="error">No se pudo actualizar parte del resumen. {error}</Aviso>}
       {errorTermos && <Aviso tipo="error">{errorTermos}</Aviso>}
       <section className="vi-hero" aria-labelledby="prioridad-titulo">

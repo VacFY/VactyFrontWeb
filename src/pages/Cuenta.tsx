@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { mensajeDeError } from '../api/http';
 import { obtenerPerfil } from '../api/servicios';
-import { Seccion, Titulo } from '../components/Animados';
+import { Titulo } from '../components/Animados';
 import { ariaCampo, Aviso, Campo } from '../components/Campo';
 import { textoPerfil, useSesion, useUsuario } from '../context/SesionContext';
 import { useEnLinea } from '../lib/hooks';
@@ -51,39 +51,80 @@ export function Cuenta() {
     }
   }
 
+  const nombreCompleto = [nombre.trim(), apellido.trim()].filter(Boolean).join(' ') || usuario.nombre || `DNI ${usuario.dni}`;
+  const iniciales = (nombre.trim()[0] ?? '') + (apellido.trim()[0] ?? '') || usuario.dni.slice(-2);
+  const supervisor = usuario.rol === 'SUPERVISOR';
+
   return (
     <>
-      <Titulo>Mi cuenta</Titulo>
-      <p className="subtitulo">
-        DNI {usuario.dni} · {usuario.rol === 'SUPERVISOR' ? 'Supervisor: ve y administra todos los termos.' : 'Enfermera: ve los termos que tiene vinculados.'}
-      </p>
-      <Seccion as="form" className="formulario" onSubmit={enviar} noValidate>
-        <h2>Tus datos</h2>
-        <div className="fila-campos">
-          <Campo id="cuenta-nombre" etiqueta="Nombre" error={errores.nombre}>
-            <input {...ariaCampo('cuenta-nombre', errores.nombre)} value={nombre} maxLength={60} autoComplete="given-name" onChange={(e) => setNombre(e.target.value)} />
-          </Campo>
-          <Campo id="cuenta-apellido" etiqueta="Apellido" error={errores.apellido}>
-            <input {...ariaCampo('cuenta-apellido', errores.apellido)} value={apellido} maxLength={60} autoComplete="family-name" onChange={(e) => setApellido(e.target.value)} />
-          </Campo>
+      <div className="pagina-cabecera">
+        <div className="pagina-cabecera__texto">
+          <Titulo>Mi cuenta</Titulo>
+          <p className="subtitulo">
+            Identidad y establecimiento para que el equipo te reconozca en turnos y reportes.
+          </p>
         </div>
-        <Campo id="cuenta-establecimiento" etiqueta="Establecimiento" error={errores.establecimiento} ayuda="Por ejemplo: Posta Santa Rosa o Microred Huambos.">
-          <input
-            {...ariaCampo('cuenta-establecimiento', errores.establecimiento, true)}
-            value={establecimiento}
-            maxLength={60}
-            autoComplete="organization"
-            onChange={(e) => setEstablecimiento(e.target.value)}
-          />
-        </Campo>
-        {!enLinea && <Aviso tipo="alerta">Necesitas internet para guardar tus datos.</Aviso>}
-        {mensaje && <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>}
-        <div className="acciones">
-          <button type="submit" className="boton boton--primario" disabled={enviando || !enLinea}>
-            {enviando ? 'Guardando…' : 'Guardar datos'}
-          </button>
-        </div>
-      </Seccion>
+      </div>
+
+      <div className="cuenta-grid">
+        <aside className="panel panel--suave cuenta-resumen">
+          <div className="cuenta-avatar" aria-hidden="true">
+            {iniciales.toUpperCase()}
+          </div>
+          <div>
+            <p className="cuenta-resumen__nombre">{nombreCompleto}</p>
+            <span className={`chip ${supervisor ? 'chip--primero' : 'chip--ok'}`}>
+              {supervisor ? 'Supervisor' : 'Enfermera'}
+            </span>
+          </div>
+          <dl className="cuenta-resumen__meta">
+            <div>
+              <dt>DNI</dt>
+              <dd>{usuario.dni}</dd>
+            </div>
+            <div>
+              <dt>Establecimiento</dt>
+              <dd>{establecimiento.trim() || 'Sin completar'}</dd>
+            </div>
+            <div>
+              <dt>Permisos</dt>
+              <dd>{supervisor ? 'Ve y administra todos los termos de la microred.' : 'Ve y gestiona los termos que tiene vinculados.'}</dd>
+            </div>
+          </dl>
+        </aside>
+
+        <section className="panel panel--destacado">
+          <div className="panel__cabecera">
+            <h2>Tus datos</h2>
+          </div>
+          <form className="formulario" onSubmit={enviar} noValidate>
+            <div className="fila-campos">
+              <Campo id="cuenta-nombre" etiqueta="Nombre" error={errores.nombre}>
+                <input {...ariaCampo('cuenta-nombre', errores.nombre)} value={nombre} maxLength={60} autoComplete="given-name" onChange={(e) => setNombre(e.target.value)} />
+              </Campo>
+              <Campo id="cuenta-apellido" etiqueta="Apellido" error={errores.apellido}>
+                <input {...ariaCampo('cuenta-apellido', errores.apellido)} value={apellido} maxLength={60} autoComplete="family-name" onChange={(e) => setApellido(e.target.value)} />
+              </Campo>
+            </div>
+            <Campo id="cuenta-establecimiento" etiqueta="Establecimiento" error={errores.establecimiento} ayuda="Por ejemplo: Posta Santa Rosa o Microred Huambos.">
+              <input
+                {...ariaCampo('cuenta-establecimiento', errores.establecimiento, true)}
+                value={establecimiento}
+                maxLength={60}
+                autoComplete="organization"
+                onChange={(e) => setEstablecimiento(e.target.value)}
+              />
+            </Campo>
+            {!enLinea && <Aviso tipo="alerta">Necesitas internet para guardar tus datos.</Aviso>}
+            {mensaje && <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>}
+            <div className="acciones">
+              <button type="submit" className="boton boton--primario" disabled={enviando || !enLinea}>
+                {enviando ? 'Guardando…' : 'Guardar datos'}
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
     </>
   );
 }

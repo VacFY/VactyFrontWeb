@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { mensajeDeError } from '../api/http';
 import { historialAsignaciones, regenerarClave, registrarTermo } from '../api/servicios';
 import type { Asignacion, ClaveTermo, Termo } from '../api/tipos';
-import { Aparecer, Seccion, Titulo } from '../components/Animados';
+import { Aparecer, Titulo } from '../components/Animados';
 import { ariaCampo, Aviso, Campo } from '../components/Campo';
 import HoldButton from '../components/reactbits/HoldButton/HoldButton';
 import { useEsSupervisor } from '../context/SesionContext';
@@ -55,7 +55,10 @@ function PanelClave({ clave, onCerrar }: { clave: ClaveTermo; onCerrar(): void }
   }
 
   return (
-    <Seccion className="clave-termo" aria-live="polite">
+    <section className="panel clave-termo" aria-live="polite">
+      <div className="panel__cabecera">
+        <h2>Etiqueta del termo</h2>
+      </div>
       <p className="clave-termo__aviso">Anota o imprime esta clave ahora: no se vuelve a mostrar.</p>
       <div className="clave-termo__etiqueta">
         <p className="clave-termo__nombre">{clave.nombre}</p>
@@ -81,7 +84,7 @@ function PanelClave({ clave, onCerrar }: { clave: ClaveTermo; onCerrar(): void }
           Ya la anoté
         </button>
       </div>
-    </Seccion>
+    </section>
   );
 }
 
@@ -129,42 +132,46 @@ function FormularioVincular() {
   }
 
   return (
-    <Seccion as="form" className="formulario" onSubmit={enviar} noValidate>
-      <h2>Vincular un termo</h2>
-      <p className="campo__ayuda">
-        Usa el código y la clave impresos en la etiqueta del termo. Si otra enfermera lo tenía, pasa a tu cuenta (cambio de
-        turno).
-      </p>
-      <div className="fila-campos">
-        <Campo id="vincular-codigo" etiqueta="Código del termo" error={errores.codigo} ayuda="Por ejemplo: 001.">
-          <input
-            {...ariaCampo('vincular-codigo', errores.codigo, true)}
-            value={codigo}
-            maxLength={64}
-            autoCapitalize="off"
-            autoComplete="off"
-            onChange={(e) => cambiar('codigo', e.target.value)}
-          />
-        </Campo>
-        <Campo id="vincular-clave" etiqueta="Clave" error={errores.clave} ayuda="Formato XXX-XXX.">
-          <input
-            {...ariaCampo('vincular-clave', errores.clave, true)}
-            value={clave}
-            maxLength={64}
-            autoCapitalize="characters"
-            autoComplete="off"
-            onChange={(e) => cambiar('clave', e.target.value)}
-          />
-        </Campo>
+    <section className="panel panel--destacado">
+      <div className="panel__cabecera">
+        <h2>Vincular un termo</h2>
       </div>
-      {!enLinea && <Aviso tipo="alerta">Necesitas internet para vincular un termo.</Aviso>}
-      {mensaje && <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>}
-      <div className="acciones">
-        <button type="submit" className="boton boton--primario" disabled={enviando || !enLinea}>
-          {enviando ? 'Vinculando…' : 'Vincular termo'}
-        </button>
-      </div>
-    </Seccion>
+      <form className="formulario" onSubmit={enviar} noValidate>
+        <p className="campo__ayuda">
+          Usa el código y la clave impresos en la etiqueta del termo. Si otra enfermera lo tenía, pasa a tu cuenta (cambio de
+          turno).
+        </p>
+        <div className="fila-campos">
+          <Campo id="vincular-codigo" etiqueta="Código del termo" error={errores.codigo} ayuda="Por ejemplo: 001.">
+            <input
+              {...ariaCampo('vincular-codigo', errores.codigo, true)}
+              value={codigo}
+              maxLength={64}
+              autoCapitalize="off"
+              autoComplete="off"
+              onChange={(e) => cambiar('codigo', e.target.value)}
+            />
+          </Campo>
+          <Campo id="vincular-clave" etiqueta="Clave" error={errores.clave} ayuda="Formato XXX-XXX.">
+            <input
+              {...ariaCampo('vincular-clave', errores.clave, true)}
+              value={clave}
+              maxLength={64}
+              autoCapitalize="characters"
+              autoComplete="off"
+              onChange={(e) => cambiar('clave', e.target.value)}
+            />
+          </Campo>
+        </div>
+        {!enLinea && <Aviso tipo="alerta">Necesitas internet para vincular un termo.</Aviso>}
+        {mensaje && <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>}
+        <div className="acciones">
+          <button type="submit" className="boton boton--primario" disabled={enviando || !enLinea}>
+            {enviando ? 'Vinculando…' : 'Vincular termo'}
+          </button>
+        </div>
+      </form>
+    </section>
   );
 }
 
@@ -200,40 +207,44 @@ function FormularioRegistrar({ codigoInicial, onClave }: { codigoInicial: string
   }
 
   return (
-    <Seccion as="form" className="formulario" onSubmit={enviar} noValidate>
-      <h2>Registrar un termo</h2>
-      <div className="fila-campos">
-        <Campo
-          id="registrar-codigo"
-          etiqueta="Código del sensor"
-          error={errores.codigo}
-          ayuda="El que muestra el ESP32 al encender y envía en cada lectura (por ejemplo, PER-482)."
-        >
-          <input
-            {...ariaCampo('registrar-codigo', errores.codigo, true)}
-            value={codigo}
-            maxLength={32}
-            autoCapitalize="off"
-            onChange={(e) => setCodigo(e.target.value)}
-          />
-        </Campo>
-        <Campo id="registrar-nombre" etiqueta="Nombre del termo" error={errores.nombre} ayuda="Por ejemplo: Termo Posta Huambos.">
-          <input
-            {...ariaCampo('registrar-nombre', errores.nombre, true)}
-            value={nombre}
-            maxLength={60}
-            onChange={(e) => setNombre(e.target.value)}
-          />
-        </Campo>
+    <section className="panel panel--destacado">
+      <div className="panel__cabecera">
+        <h2>Registrar un termo</h2>
       </div>
-      {!enLinea && <Aviso tipo="alerta">Necesitas internet para registrar un termo.</Aviso>}
-      {error && <Aviso tipo="error">{error}</Aviso>}
-      <div className="acciones">
-        <button type="submit" className="boton boton--primario" disabled={enviando || !enLinea}>
-          {enviando ? 'Registrando…' : 'Registrar y generar clave'}
-        </button>
-      </div>
-    </Seccion>
+      <form className="formulario" onSubmit={enviar} noValidate>
+        <div className="fila-campos">
+          <Campo
+            id="registrar-codigo"
+            etiqueta="Código del sensor"
+            error={errores.codigo}
+            ayuda="El que muestra el ESP32 al encender y envía en cada lectura (por ejemplo, PER-482)."
+          >
+            <input
+              {...ariaCampo('registrar-codigo', errores.codigo, true)}
+              value={codigo}
+              maxLength={32}
+              autoCapitalize="off"
+              onChange={(e) => setCodigo(e.target.value)}
+            />
+          </Campo>
+          <Campo id="registrar-nombre" etiqueta="Nombre del termo" error={errores.nombre} ayuda="Por ejemplo: Termo Posta Huambos.">
+            <input
+              {...ariaCampo('registrar-nombre', errores.nombre, true)}
+              value={nombre}
+              maxLength={60}
+              onChange={(e) => setNombre(e.target.value)}
+            />
+          </Campo>
+        </div>
+        {!enLinea && <Aviso tipo="alerta">Necesitas internet para registrar un termo.</Aviso>}
+        {error && <Aviso tipo="error">{error}</Aviso>}
+        <div className="acciones">
+          <button type="submit" className="boton boton--primario" disabled={enviando || !enLinea}>
+            {enviando ? 'Registrando…' : 'Registrar y generar clave'}
+          </button>
+        </div>
+      </form>
+    </section>
   );
 }
 
@@ -326,7 +337,7 @@ function FilaTermo({
           {termo.activo === false && <span className="chip">Inactivo</span>}
           {activo?.contenedor === termo.contenedor && <span className="chip chip--primero">En pantalla</span>}
         </div>
-        <dl className="datos datos--compactos">
+        <dl className="datos datos--caja">
           <div>
             <dt>Temperatura</dt>
             <dd>
@@ -428,17 +439,49 @@ export function Termos() {
   const ahora = useAhora(30_000);
   const [clave, setClave] = useState<ClaveTermo | null>(null);
   const [codigoARegistrar, setCodigoARegistrar] = useState('');
+  const [busqueda, setBusqueda] = useState('');
+  const [estado, setEstado] = useState('');
+  const [mostrarFormulario, setMostrarFormulario] = useState(false);
+  const visibles = termos.filter((t) =>
+    (!estado || t.status === estado) &&
+    `${nombreTermo(t)} ${t.contenedor} ${t.asignadoA?.nombre ?? ''}`.toLocaleLowerCase('es').includes(busqueda.trim().toLocaleLowerCase('es')),
+  );
 
   return (
     <>
-      <Titulo>{supervisor ? 'Termos' : 'Mis termos'}</Titulo>
-      <p className="subtitulo">
-        {supervisor
-          ? 'Todos los termos de la microred: quién tiene cada uno, su temperatura y sus lotes. Registra los nuevos y entrega su clave a la enfermera.'
-          : 'Los termos que llevas. Cuando termines tu turno, entrégalo para que otra enfermera lo vincule.'}
-      </p>
+      <div className="pagina-cabecera">
+        <div className="pagina-cabecera__texto">
+          <Titulo>{supervisor ? 'Termos' : 'Mis termos'}</Titulo>
+          <p className="subtitulo">
+            {supervisor
+              ? 'Supervisa la temperatura, las alertas y la asignación de los termos de tu microred.'
+              : 'Los termos que llevas. Cuando termines tu turno, entrégalo para que otra enfermera lo vincule.'}
+          </p>
+        </div>
+      </div>
 
+      <section className="cifras" aria-label="Resumen de termos">
+        <div className="cifra"><span className="cifra__valor">{cargando ? '—' : termos.length}</span><span className="cifra__nombre">{supervisor ? 'Termos en la microred' : 'Termos vinculados'}</span></div>
+        <div className="cifra cifra--ok"><span className="cifra__valor">{cargando ? '—' : termos.filter((t) => t.status === 'OK').length}</span><span className="cifra__nombre">Estado normal</span></div>
+        <div className="cifra cifra--peligro"><span className="cifra__valor">{cargando ? '—' : termos.filter((t) => t.status === 'ALERTA').length}</span><span className="cifra__nombre">En alerta</span></div>
+        <div className="cifra cifra--alerta"><span className="cifra__valor">{cargando ? '—' : termos.filter((t) => t.status === 'SIN_DATOS').length}</span><span className="cifra__nombre">Sin datos</span></div>
+      </section>
+      <div className="barra-filtros barra-filtros--tarjeta">
+        <Campo id="buscar-termo" etiqueta="Buscar termo">
+          <input id="buscar-termo" type="search" placeholder="Nombre, código o responsable" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
+        </Campo>
+        <Campo id="estado-termo" etiqueta="Estado">
+          <select id="estado-termo" value={estado} onChange={(e) => setEstado(e.target.value)}>
+            <option value="">Todos los estados</option>
+            <option value="OK">Estado normal</option><option value="ALERTA">En alerta</option><option value="SIN_DATOS">Sin datos</option>
+          </select>
+        </Campo>
+        <button className="boton boton--primario" type="button" aria-expanded={mostrarFormulario} aria-controls="formulario-termo" onClick={() => setMostrarFormulario(!mostrarFormulario)}>
+          {mostrarFormulario ? 'Ocultar formulario' : supervisor ? 'Registrar termo' : 'Vincular termo'}
+        </button>
+      </div>
       {clave && <PanelClave clave={clave} onCerrar={() => setClave(null)} />}
+      <div id="formulario-termo" hidden={!mostrarFormulario}>
       {supervisor ? (
         <FormularioRegistrar
           codigoInicial={codigoARegistrar}
@@ -451,9 +494,10 @@ export function Termos() {
       ) : (
         <FormularioVincular />
       )}
+      </div>
 
-      <Seccion>
-        <div className="seccion__cabecera">
+      <section>
+        <div className="panel__cabecera">
           <h2>{supervisor ? `${termos.length} termos` : termos.length === 1 ? 'Tu termo' : `Tus ${termos.length} termos`}</h2>
           <button type="button" className="boton boton--borde boton--chico" onClick={() => void recargar()} disabled={cargando}>
             {cargando ? 'Actualizando…' : 'Actualizar'}
@@ -468,8 +512,10 @@ export function Termos() {
               : 'Aún no tienes termos. Pide a tu supervisor el código y la clave del termo que vas a llevar.'}
           </p>
         )}
+        {!cargando && termos.length > 0 && visibles.length === 0 && <p className="vacio">No hay termos que coincidan con tu búsqueda. Prueba otro nombre o estado.</p>}
+        <p className="campo__ayuda" role="status">{visibles.length} de {termos.length} termos en esta vista</p>
         <ul className="lista-lotes">
-          {termos.map((t, i) => (
+          {visibles.map((t, i) => (
             <FilaTermo
               key={t.contenedor}
               termo={t}
@@ -477,6 +523,7 @@ export function Termos() {
               supervisor={supervisor}
               ahora={ahora}
               onRegistrar={(codigo) => {
+                setMostrarFormulario(true);
                 setCodigoARegistrar(codigo);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
@@ -487,7 +534,7 @@ export function Termos() {
             />
           ))}
         </ul>
-      </Seccion>
+      </section>
     </>
   );
 }
