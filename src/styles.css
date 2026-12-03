@@ -2382,3 +2382,19 @@ textarea {
     font-size: 0.8rem;
   }
 }
+
+/* Intelligence: next action and data availability before module details. */
+.intelligence-prioridad { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 2rem; padding: clamp(1.25rem, 3vw, 2.5rem); margin: 1.5rem 0 .75rem; border-radius: 1.5rem; background: #390f07; color: #fffdf4; }
+.intelligence-prioridad h2 { color: inherit; font-size: clamp(1.5rem, 3vw, 2.25rem); line-height: 1.15; margin: .5rem 0 1rem; }
+.intelligence-prioridad p { max-width: 58ch; line-height: 1.65; }
+.intelligence-prioridad .boton { margin-top: 1.25rem; }
+.intelligence-eyebrow { color: #ffde59; font-weight: 700; font-size: .875rem; letter-spacing: .06em; text-transform: uppercase; }
+.intelligence-senal { margin: 0; display: grid; gap: 1rem; align-content: center; }
+.intelligence-senal div { padding: 1rem 1.25rem; border: 1px solid #ffffff40; border-radius: .875rem; }
+.intelligence-senal dt { font-size: .875rem; color: #f3dfd5; }
+.intelligence-senal dd { margin: .35rem 0 0; font-size: 1.125rem; font-weight: 700; }
+.intelligence-etapas { margin-top: 2.5rem; }
+.intelligence-detalles { margin: 1.5rem 0; }
+.intelligence-detalles summary { cursor: pointer; padding: 1rem; font-weight: 700; }
+.intelligence-detalles summary:focus-visible { outline: 3px solid #390f07; outline-offset: 3px; }
+@media (max-width: 760px) { .intelligence-prioridad { grid-template-columns: 1fr; gap: 1.25rem; } }

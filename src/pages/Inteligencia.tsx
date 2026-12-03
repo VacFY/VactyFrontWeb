@@ -10,6 +10,7 @@ import { BarraIntelligence } from '../components/Intelligence';
 import { useEsSupervisor } from '../context/SesionContext';
 import { useTermo } from '../context/TermoContext';
 import { formatoDolares, MODULOS, type Modulo } from '../lib/inteligencia';
+import { MS_SENSOR_SIN_SENAL } from '../config';
 import { contarNivel, usePredicciones } from '../lib/usePredicciones';
 
 type Cifra = { valor: number | null; nombre: string; tono?: 'peligro' | 'alerta' };
@@ -104,7 +105,12 @@ const GARANTIAS = [
 
 export function Inteligencia() {
   const supervisor = useEsSupervisor();
-  const { termos } = useTermo();
+  const { termos, cargando, desdeCache, error: errorTermos } = useTermo();
+  const [ahora, setAhora] = useState(Date.now);
+  useEffect(() => {
+    const timer = window.setInterval(() => setAhora(Date.now()), 15_000);
+    return () => window.clearInterval(timer);
+  }, []);
   const predicciones = usePredicciones(termos);
   const [ia, setIa] = useState<EstadoIA | null>(null);
   const [incidentes, setIncidentes] = useState<IncidenteResumen[] | null>(null);
@@ -113,17 +119,43 @@ export function Inteligencia() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    Promise.all([listarIncidentes(), listarInformes(), listarJornadas(), supervisor ? estadoIA() : Promise.resolve(null)])
-      .then(([i, r, j, e]) => {
-        setIncidentes(i);
-        setInformes(r);
-        setJornadas(j);
-        setIa(e);
-      })
-      .catch((e) => setError(mensajeDeError(e)));
+    let vigente = true;
+    const cargar = async () => {
+      const resultados = await Promise.allSettled([
+        listarIncidentes(), listarInformes(), listarJornadas(), supervisor ? estadoIA() : Promise.resolve(null),
+      ] as const);
+      if (!vigente) return;
+      const [i, r, j, e] = resultados;
+      setIncidentes(i.status === 'fulfilled' ? i.value : null);
+      setInformes(r.status === 'fulfilled' ? r.value : null);
+      setJornadas(j.status === 'fulfilled' ? j.value : null);
+      setIa(e.status === 'fulfilled' ? e.value : null);
+      const fallo = resultados.find((x) => x.status === 'rejected');
+      setError(fallo?.status === 'rejected' ? mensajeDeError(fallo.reason) : null);
+    };
+    void cargar();
+    const timer = window.setInterval(() => void cargar(), 30_000);
+    return () => { vigente = false; window.clearInterval(timer); };
   }, [supervisor]);
 
-  const pronosticados = Object.keys(predicciones).length > 0;
+  const evaluables = Object.values(predicciones).filter((p) => typeof p !== 'string' && p.estimable);
+  const pronosticados = evaluables.length > 0;
+  const recientes = termos.filter((t) => {
+    const edad = t.lastReadingAt ? ahora - Date.parse(t.lastReadingAt) : NaN;
+    return Number.isFinite(edad) && edad >= 0 && edad <= MS_SENSOR_SIN_SENAL;
+  });
+  const altos = contarNivel(predicciones, 'ALTO');
+  const pendientes = incidentes?.filter((i) => i.status === 'ABIERTO' || i.status === 'EN_INVESTIGACION').length;
+  const prioridad = !cargando && termos.length === 0
+    ? { titulo: 'Conecta tu primer termo', texto: 'Vincula un termo para transformar sus lecturas en seguimiento, investigaciones e informes.', href: '/termos', accion: 'Ir a termos' }
+    : desdeCache || errorTermos || (!cargando && recientes.length < termos.length)
+    ? { titulo: 'Revisa la conexión de los sensores', texto: 'Hay datos guardados o termos sin lecturas recientes. Comprueba la señal antes de interpretar el riesgo.', href: '/termos', accion: 'Revisar termos' }
+    : altos > 0
+    ? { titulo: 'Hay termos con riesgo alto', texto: 'Revisa los factores observados y el procedimiento disponible en Predict.', href: '/predict', accion: 'Revisar riesgo' }
+    : pendientes
+    ? { titulo: 'Completa las investigaciones pendientes', texto: 'Añade las evidencias que faltan para que el supervisor pueda revisar lo ocurrido.', href: '/incidentes', accion: 'Investigar incidentes' }
+    : { titulo: 'De cada lectura a una acción informada', texto: 'Consulta el riesgo, documenta lo ocurrido y prepara el informe de tu jornada.', href: '/predict', accion: 'Consultar Predict' };
+
   const contar = <T,>(lista: T[] | null, f: (x: T) => boolean) => (lista ? lista.filter(f).length : null);
 
   return (
@@ -134,8 +166,24 @@ export function Inteligencia() {
         Acompaña cada termo antes, durante y después de vacunar: anticipa el riesgo, investiga lo que pasó y resume la
         jornada.
       </p>
-      {error && <Aviso tipo="error">{error}</Aviso>}
+      {error && <Aviso tipo="error">No se pudo actualizar parte del resumen. {error}</Aviso>}
+      {errorTermos && <Aviso tipo="error">{errorTermos}</Aviso>}
+      <section className="intelligence-prioridad" aria-labelledby="prioridad-titulo">
+        <div>
+          <p className="intelligence-eyebrow">Tu siguiente paso</p>
+          <h2 id="prioridad-titulo">{prioridad.titulo}</h2>
+          <p>{prioridad.texto}</p>
+          <Link className="boton boton--primario" to={prioridad.href}>{prioridad.accion}</Link>
+        </div>
+        <dl className="intelligence-senal" aria-label="Disponibilidad de datos">
+          <div><dt>Sensores con lecturas recientes</dt><dd>{cargando ? 'Consultando…' : `${recientes.length} de ${termos.length}`}</dd></div>
+          <div><dt>Pronósticos con datos suficientes</dt><dd>{evaluables.length} de {termos.length}</dd></div>
+          <div><dt>Origen del resumen de sensores</dt><dd>{desdeCache ? 'Copia guardada · sin confirmar conexión' : errorTermos ? 'No disponible' : cargando ? 'Consultando servidor…' : 'Última consulta al servidor'}</dd></div>
+        </dl>
+      </section>
+      <p className="campo__ayuda">Una lectura reciente tiene hasta 2 minutos de antigüedad. Sin datos suficientes, el riesgo no puede estimarse; no equivale a riesgo bajo.</p>
 
+      <h2 className="intelligence-etapas">Anticipa. Investiga. Documenta.</h2>
       <div className="modulos">
         <ModuloResumen
           m={MODULOS.predict}
@@ -190,7 +238,7 @@ export function Inteligencia() {
         </Seccion>
       )}
 
-      {supervisor && ia && <EstadoDeLaIA estado={ia} />}
+      {supervisor && ia && <details className="intelligence-detalles"><summary>Configuración y consumo de IA</summary><EstadoDeLaIA estado={ia} /></details>}
     </>
   );
 }
