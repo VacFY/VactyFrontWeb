@@ -13,6 +13,7 @@ import { TEXTO_ESTADO_ALERTA, textoTipo } from '../lib/alertas';
 import { esNumero, formatoFecha, formatoFechaHora, formatoHumedad, formatoRango, formatoTemp, haceCuanto } from '../lib/format';
 import { useAhora } from '../lib/hooks';
 import {
+  cierreDelTermo,
   estadoTemperatura,
   nombreTermo,
   rangoDe,
@@ -27,7 +28,7 @@ const TEXTO_CONEXION = {
   desconectado: 'Reconectando…',
 } as const;
 
-type ClaveEstado = EstadoTemperatura | 'sin_senal';
+type ClaveEstado = EstadoTemperatura | 'sin_senal' | 'cerrado';
 
 /** Colores de la aurora del fondo: el estado del termo se lee de un vistazo. */
 const AURORA: Record<ClaveEstado, string[]> = {
@@ -37,6 +38,7 @@ const AURORA: Record<ClaveEstado, string[]> = {
   bajo: ['#5fb4ff', '#1d5fa8', '#bfe3ff'],
   sin_dato: ['#7a5247', '#b9a796', '#7a5247'],
   sin_senal: ['#7a5247', '#b9a796', '#7a5247'],
+  cerrado: ['#5c2a1f', '#d9c7b8', '#8c6a5d'],
 };
 
 /** Barra tipo termómetro: dónde está la temperatura respecto al rango seguro. */
@@ -99,7 +101,10 @@ export function EnVivo() {
   const rango = rangoDe(termo);
   const estado = estadoTemperatura(ultima?.temperatura, rango);
   const sinSenal = !ultima || ahora - ultima.t > MS_SENSOR_SIN_SENAL;
-  const clave: ClaveEstado = sinSenal ? 'sin_senal' : estado;
+  const cierre = cierreDelTermo(termo);
+  // Sin vacunas y sin lecturas: el termo terminó su recorrido (o nunca se usó), no es una falla del sensor.
+  const cerrado = sinSenal && cierre != null;
+  const clave: ClaveEstado = cerrado ? 'cerrado' : sinSenal ? 'sin_senal' : estado;
   const abiertasDelTermo = alertasAbiertas.filter((a) => a.contenedor === termo.contenedor);
   const proximo = termo.nextExpiry;
 
@@ -111,8 +116,10 @@ export function EnVivo() {
         </div>
         <div className="hero__contenido">
           <p className="hero__vivo">
-            <span className={`punto-estado punto-estado--${estadoSensor}`} aria-hidden="true" />
-            {estadoSensor === 'conectado' ? (
+            <span className={`punto-estado punto-estado--${cerrado ? 'desconectado' : estadoSensor}`} aria-hidden="true" />
+            {cerrado ? (
+              <span>Fuera de uso · sin lecturas nuevas</span>
+            ) : estadoSensor === 'conectado' ? (
               <ShinyText text={TEXTO_CONEXION.conectado} color="#fff3c2" shineColor="#ffffff" speed={2.4} />
             ) : (
               <span>{TEXTO_CONEXION[estadoSensor]}</span>
@@ -130,7 +137,9 @@ export function EnVivo() {
             )}
             <span className="solo-lectores">{formatoTemp(ultima?.temperatura)}</span>
           </div>
-          <p className="hero__estado">{sinSenal ? 'Sensor sin señal' : TEXTO_ESTADO_TEMPERATURA[estado]}</p>
+          <p className="hero__estado">
+            {cerrado ? cierre.titulo : sinSenal ? 'Sensor sin señal' : TEXTO_ESTADO_TEMPERATURA[estado]}
+          </p>
 
           <BarraRango temp={sinSenal ? null : ultima?.temperatura} min={rango.minTemp} max={rango.maxTemp} />
 
@@ -148,12 +157,24 @@ export function EnVivo() {
               <dd>{formatoHumedad(ultima?.humedad)}</dd>
             </div>
             <div>
-              <dt>Última lectura</dt>
+              <dt>{cerrado ? 'Su última lectura' : 'Última lectura'}</dt>
               <dd title={ultima ? formatoFechaHora(ultima.t) : undefined}>{ultima ? haceCuanto(ahora - ultima.t) : 'Aún no llegan lecturas'}</dd>
             </div>
           </dl>
         </div>
       </section>
+
+      {cierre && cierre.tipo !== 'sin_vacunas' && (
+        <Aparecer as="section" className={`cierre cierre--${cierre.tipo}`}>
+          <p className="cierre__titulo">{cierre.titulo}</p>
+          <p className="cierre__detalle">{cierre.detalle}</p>
+          <p className="cierre__acciones">
+            <Link to="/historial" className="enlace-flecha">Ver su historial</Link>
+            <Link to="/alertas" className="enlace-flecha">Sus alertas</Link>
+            {cierre.tipo === 'descartes' && <Link to="/incidentes" className="enlace-flecha">Investigar con VacTy Incident</Link>}
+          </p>
+        </Aparecer>
+      )}
 
       <Seccion>
         <div className="seccion__cabecera">
@@ -162,10 +183,14 @@ export function EnVivo() {
             Ver todos los termos
           </Link>
         </div>
-        <Pronostico contenedor={termo.contenedor} />
+        {cerrado ? (
+          <p className="vacio">El termo ya no envía lecturas ni lleva vacunas: VacTy Predict no tiene nada que pronosticar.</p>
+        ) : (
+          <Pronostico contenedor={termo.contenedor} />
+        )}
       </Seccion>
 
-      {termo.activeLots === 0 && (
+      {cierre?.tipo === 'sin_vacunas' && (
         <Aviso tipo="info">
           El termo no tiene lotes registrados: las alarmas usan el rango {formatoRango(rango.minTemp, rango.maxTemp)}.{' '}
           <Link to="/lotes">Registra sus lotes</Link> para que el rango se ajuste a las vacunas que lleva.
@@ -214,7 +239,9 @@ export function EnVivo() {
             </Link>
           </div>
           {termo.activeLots === 0 && termo.expiredLots === 0 ? (
-            <p className="vacio">Aún no hay lotes registrados en el termo.</p>
+            <p className="vacio">
+              {cierre && cierre.tipo !== 'sin_vacunas' ? 'Ya no quedan lotes en el termo: todos se usaron o descartaron.' : 'Aún no hay lotes registrados en el termo.'}
+            </p>
           ) : (
             <>
               <div className="cifras">

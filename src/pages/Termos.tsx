@@ -15,6 +15,7 @@ import {
   separarQr,
   TEXTO_ESTADO_TERMO,
   TEXTO_MOTIVO_CIERRE,
+  termoCerrado,
   textoRango,
   validarClave,
   validarCodigoTermo,
@@ -316,7 +317,11 @@ function FilaTermo({
           <h2>
             {nombreTermo(termo)} <span className="lote__numero">Código {termo.contenedor}</span>
           </h2>
-          <span className={`chip ${CHIP_ESTADO[termo.status]}`}>{TEXTO_ESTADO_TERMO[termo.status]}</span>
+          {termoCerrado(termo) ? (
+            <span className="chip">{termo.closedLots?.discarded ? 'Cerrado con descartes' : 'Cerrado'}</span>
+          ) : (
+            <span className={`chip ${CHIP_ESTADO[termo.status]}`}>{TEXTO_ESTADO_TERMO[termo.status]}</span>
+          )}
           {!registrado && <span className="chip chip--alerta">Sin registrar</span>}
           {termo.activo === false && <span className="chip">Inactivo</span>}
           {activo?.contenedor === termo.contenedor && <span className="chip chip--primero">En pantalla</span>}

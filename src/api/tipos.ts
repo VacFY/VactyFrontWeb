@@ -57,6 +57,16 @@ export interface Termo {
   nextExpiry: ProximoVencimiento | null;
   openAlerts: number;
   highestSeverity: SeveridadAlerta | null;
+  /** Lotes que ya salieron del termo (usados o descartados); null si nunca se cerró ninguno. */
+  closedLots?: LotesCerrados | null;
+}
+
+export interface LotesCerrados {
+  used: number;
+  discarded: number;
+  lastClosedAt: string | null;
+  /** Motivo del descarte más reciente (null si no hubo descartes). */
+  lastDiscardReason: string | null;
 }
 
 /** Respuesta al registrar un termo o regenerar su clave: la clave solo se muestra esta vez. */

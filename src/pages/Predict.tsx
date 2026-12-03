@@ -5,7 +5,7 @@ import { Pronostico } from '../components/Pronostico';
 import { useTermo } from '../context/TermoContext';
 import { formatoHora, formatoTemp } from '../lib/format';
 import { claseNivel, MODULOS, TEXTO_NIVEL, titularPronostico } from '../lib/inteligencia';
-import { nombreTermo } from '../lib/termo';
+import { cierreDelTermo, nombreTermo, termoCerrado } from '../lib/termo';
 import { usePredicciones } from '../lib/usePredicciones';
 
 /** VacTy Predict (antes): el riesgo de cada termo y el detalle del elegido, con su explicación. */
@@ -60,7 +60,15 @@ export function Predict() {
                         <small className="etiqueta">{t.contenedor}</small>
                       </th>
                       <td>{formatoTemp(t.temperatura)}</td>
-                      {p == null ? (
+                      {termoCerrado(t) ? (
+                        <>
+                          <td>
+                            <span className="chip">Termo cerrado</span>
+                          </td>
+                          <td>{cierreDelTermo(t)?.tipo === 'descartes' ? 'Ya no lleva vacunas · hubo descartes' : 'Ya no lleva vacunas'}</td>
+                          <td>—</td>
+                        </>
+                      ) : p == null ? (
                         <td colSpan={3} className="cargando">Calculando…</td>
                       ) : typeof p === 'string' ? (
                         <td colSpan={3} className="texto-peligro">{p}</td>

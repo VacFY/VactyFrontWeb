@@ -14,7 +14,7 @@ import type { Termo } from '../api/tipos';
 import { formatoDolares, MODULOS, TEXTO_CAUSA, TEXTO_ESTADO_INCIDENTE, TEXTO_NIVEL, type Modulo } from '../lib/inteligencia';
 import { MS_SENSOR_SIN_SENAL } from '../config';
 import { formatoFechaHora, formatoTemp, haceCuanto } from '../lib/format';
-import { nombreTermo } from '../lib/termo';
+import { nombreTermo, termoCerrado } from '../lib/termo';
 import { contarNivel, usePredicciones } from '../lib/usePredicciones';
 
 type Cifra = { valor: number | null; nombre: string; tono?: 'peligro' | 'alerta' };
@@ -121,7 +121,9 @@ function Medidor({ nombre, valor, total, cargando }: { nombre: string; valor: nu
 }
 
 /** Estado de VacTy Predict de un termo en una palabra, con el color del nivel. */
-function estadoPulso(p: Prediccion | string | undefined): { clase: string; texto: string } {
+function estadoPulso(t: Termo, p: Prediccion | string | undefined): { clase: string; texto: string } {
+  if (termoCerrado(t)) return { clase: 'cerrado', texto: t.closedLots?.discarded ? 'Cerrado con descartes' : 'Cerrado' };
+  if (t.activeLots === 0 && t.expiredLots === 0 && (typeof p !== 'object' || !p.estimable)) return { clase: 'gris', texto: 'Sin vacunas' };
   if (p === undefined) return { clase: 'consultando', texto: 'Consultando…' };
   if (typeof p === 'string') return { clase: 'gris', texto: 'Sin pronóstico' };
   if (!p.estimable) return { clase: 'gris', texto: 'Sin lecturas recientes' };
@@ -138,7 +140,7 @@ function PulsoTermos({ termos, predicciones }: { termos: Termo[]; predicciones: 
       <ul className="vi-pulso__lista">
         {termos.map((t, i) => {
           const p = predicciones[t.contenedor];
-          const estado = estadoPulso(p);
+          const estado = estadoPulso(t, p);
           const temp = typeof p === 'object' && p.estimable ? p.temperature : null;
           return (
             <li key={t.contenedor} style={{ animationDelay: `${Math.min(i, 10) * 60}ms` }}>
@@ -284,9 +286,15 @@ export function Inteligencia() {
     return () => { vigente = false; window.clearInterval(timer); };
   }, [supervisor]);
 
-  const evaluables = Object.values(predicciones).filter((p) => typeof p !== 'string' && p.estimable);
+  // Los termos cerrados ya no llevan vacunas: no cuentan como sensores sin señal ni como pronósticos pendientes.
+  const enServicio = termos.filter((t) => !termoCerrado(t));
+  const cerrados = termos.length - enServicio.length;
+  const evaluables = enServicio.filter((t) => {
+    const p = predicciones[t.contenedor];
+    return typeof p === 'object' && p.estimable;
+  });
   const pronosticados = evaluables.length > 0;
-  const recientes = termos.filter((t) => {
+  const recientes = enServicio.filter((t) => {
     const edad = t.lastReadingAt ? ahora - Date.parse(t.lastReadingAt) : NaN;
     return Number.isFinite(edad) && edad >= 0 && edad <= MS_SENSOR_SIN_SENAL;
   });
@@ -294,7 +302,7 @@ export function Inteligencia() {
   const pendientes = incidentes?.filter((i) => i.status === 'ABIERTO' || i.status === 'EN_INVESTIGACION').length;
   const prioridad = !cargando && termos.length === 0
     ? { titulo: 'Conecta tu primer termo', texto: 'Vincula un termo para transformar sus lecturas en seguimiento, investigaciones e informes.', href: '/termos', accion: 'Ir a termos' }
-    : desdeCache || errorTermos || (!cargando && recientes.length < termos.length)
+    : desdeCache || errorTermos || (!cargando && recientes.length < enServicio.length)
     ? { titulo: 'Revisa la conexión de los sensores', texto: 'Hay datos guardados o termos sin lecturas recientes. Comprueba la señal antes de interpretar el riesgo.', href: '/termos', accion: 'Revisar termos' }
     : altos > 0
     ? { titulo: 'Hay termos con riesgo alto', texto: 'Revisa los factores observados y el procedimiento disponible en Predict.', href: '/predict', accion: 'Revisar riesgo' }
@@ -330,10 +338,10 @@ export function Inteligencia() {
           <Link className="boton boton--primario vi-hero__boton" to={prioridad.href}>{prioridad.accion}</Link>
         </div>
         <dl className="intelligence-senal" aria-label="Disponibilidad de datos">
-          <Medidor nombre="Sensores con lecturas recientes" valor={recientes.length} total={termos.length} cargando={cargando} />
-          <Medidor nombre="Pronósticos con datos suficientes" valor={evaluables.length} total={termos.length} cargando={cargando} />
+          <Medidor nombre="Sensores en servicio con lecturas recientes" valor={recientes.length} total={enServicio.length} cargando={cargando} />
+          <Medidor nombre="Pronósticos con datos suficientes" valor={evaluables.length} total={enServicio.length} cargando={cargando} />
           <div className="vi-medidor vi-medidor--texto">
-            <dt>Origen del resumen de sensores</dt>
+            <dt>{cerrados > 0 ? `${cerrados} ${cerrados === 1 ? 'termo cerrado' : 'termos cerrados'} · origen del resumen` : 'Origen del resumen de sensores'}</dt>
             <dd>{desdeCache ? 'Copia guardada · sin confirmar conexión' : errorTermos ? 'No disponible' : cargando ? 'Consultando servidor…' : 'Última consulta al servidor'}</dd>
           </div>
         </dl>

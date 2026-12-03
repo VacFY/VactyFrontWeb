@@ -1,5 +1,5 @@
 import type { EstadoTermo, MotivoCierre, RangoTermo, Termo } from '../api/tipos';
-import { formatoRango } from './format';
+import { formatoFechaHora, formatoRango } from './format';
 
 /** Rango que usa el backend si un termo no tiene lotes ni perfil. */
 export const RANGO_POR_DEFECTO: RangoTermo = {
@@ -23,6 +23,46 @@ export function nombreTermo(termo: Pick<Termo, 'nombre' | 'contenedor'>): string
 export function textoRango(rango: RangoTermo): string {
   const origen = rango.basedOn === 'LOTS' ? 'según los lotes' : `perfil ${rango.profileName ?? 'estándar'}`;
   return `${formatoRango(rango.minTemp, rango.maxTemp)} · ${origen}`;
+}
+
+/** El termo terminó su recorrido: ya no lleva lotes (ni activos ni vencidos) y alguno se usó o descartó. */
+export function termoCerrado(termo: Pick<Termo, 'activeLots' | 'expiredLots' | 'closedLots'>): boolean {
+  const c = termo.closedLots;
+  return termo.activeLots === 0 && termo.expiredLots === 0 && !!c && c.used + c.discarded > 0;
+}
+
+export type CierreTermo = { tipo: 'cerrado' | 'descartes' | 'sin_vacunas'; titulo: string; detalle: string };
+
+const lotes = (n: number) => `${n} ${n === 1 ? 'lote' : 'lotes'}`;
+
+/**
+ * Por qué un termo no lleva vacunas: se cerró (todo usado), se cerró con descartes (un percance o un vencimiento)
+ * o nunca tuvo lotes. Null si lleva vacunas.
+ */
+export function cierreDelTermo(termo: Pick<Termo, 'activeLots' | 'expiredLots' | 'closedLots'>): CierreTermo | null {
+  if (termo.activeLots > 0 || termo.expiredLots > 0) return null;
+  const c = termo.closedLots;
+  if (!c || c.used + c.discarded === 0) {
+    return {
+      tipo: 'sin_vacunas',
+      titulo: 'Termo sin vacunas',
+      detalle: 'No tiene lotes registrados: las alarmas usan el rango estándar de 2 a 8 °C.',
+    };
+  }
+  const cuando = c.lastClosedAt ? ` Cerrado el ${formatoFechaHora(c.lastClosedAt)}` : '';
+  if (c.discarded > 0) {
+    const motivo = c.lastDiscardReason ? ` Último descarte: «${c.lastDiscardReason}».` : '';
+    return {
+      tipo: 'descartes',
+      titulo: 'Termo cerrado con descartes',
+      detalle: `Ya no lleva vacunas: ${lotes(c.used)} ${c.used === 1 ? 'usado' : 'usados'} y ${lotes(c.discarded)} ${c.discarded === 1 ? 'descartado' : 'descartados'}.${motivo}${cuando}`,
+    };
+  }
+  return {
+    tipo: 'cerrado',
+    titulo: 'Termo cerrado',
+    detalle: `Ya no lleva vacunas: sus ${lotes(c.used)} se ${c.used === 1 ? 'usó' : 'usaron'}.${cuando}`,
+  };
 }
 
 export const TEXTO_ESTADO_TERMO: Record<EstadoTermo, string> = {

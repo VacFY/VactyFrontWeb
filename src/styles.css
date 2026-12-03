@@ -3018,3 +3018,54 @@ textarea {
 .vi-barra ~ .seccion .segmento:hover {
   transform: translateY(-1px);
 }
+
+/* ── Termo cerrado: terminó su recorrido y ya no lleva vacunas ─────────────── */
+.hero--cerrado .hero__estado {
+  background: #efe6df;
+  color: var(--marron-80);
+}
+.hero--cerrado .hero__temperatura {
+  opacity: 0.55;
+}
+.cierre {
+  position: relative;
+  margin: 0 0 2rem;
+  padding: 1.15rem 1.35rem 1.2rem 1.6rem;
+  border: 1px solid var(--marron-linea);
+  border-radius: 1.1rem;
+  background: #fffdf6;
+  overflow: hidden;
+}
+.cierre::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 6px;
+  background: var(--marron-60);
+}
+.cierre--descartes::before {
+  background: linear-gradient(var(--peligro), #ff9f43);
+}
+.cierre__titulo {
+  margin: 0 0 0.3rem;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+.cierre__detalle {
+  margin: 0;
+  max-width: 75ch;
+  color: var(--marron-80);
+}
+.cierre__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0.8rem 0 0;
+}
+.vi-pulso__termo--cerrado {
+  --punto: #d9c7b8;
+  border-style: dashed;
+}
+.vi-pulso__termo--cerrado .vi-pulso__estado {
+  color: #d9c7b8;
+}
