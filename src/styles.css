@@ -49,7 +49,11 @@ body {
   font-size: 16px;
   line-height: 1.55;
   color: var(--marron);
-  background: var(--amarillo-fondo);
+  background:
+    radial-gradient(1100px 480px at 88% -120px, #ffde5933, transparent 70%),
+    radial-gradient(900px 420px at -10% -140px, #fff3c299, transparent 70%),
+    var(--amarillo-fondo);
+  background-attachment: fixed;
   overflow-x: clip;
 }
 
@@ -213,7 +217,9 @@ img {
   justify-content: space-between;
   gap: 1rem;
   flex-wrap: wrap;
-  margin-bottom: 1rem;
+  margin-bottom: 1.1rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--marron-linea);
 }
 .seccion__cabecera h2 {
   margin: 0;
@@ -305,7 +311,7 @@ img {
 /* ── Hero de temperatura (En vivo) ──────────────────────────── */
 .hero {
   position: relative;
-  margin: -2.25rem calc(50% - 50vw) 0;
+  margin: -2.25rem calc(50% - 50vw) clamp(2rem, 4vw, 3rem);
   padding: clamp(2rem, 6vw, 3.75rem) 0 clamp(2rem, 5vw, 3rem);
   color: var(--amarillo-fondo);
   background: var(--marron);
@@ -316,7 +322,9 @@ img {
   position: absolute;
   inset: 0;
   z-index: -1;
-  opacity: 0.85;
+  opacity: 0.5;
+  -webkit-mask-image: radial-gradient(120% 90% at 80% 0%, #000 25%, transparent 78%);
+  mask-image: radial-gradient(120% 90% at 80% 0%, #000 25%, transparent 78%);
 }
 .hero::after {
   content: '';
@@ -828,9 +836,11 @@ img {
   }
 }
 .boton-mantener.hold-button {
-  min-height: 46px;
+  min-height: 42px;
+  font-size: 0.92rem;
   font-weight: 800;
-  box-shadow: inset 0 0 0 2px var(--peligro);
+  background: #b4231808;
+  box-shadow: inset 0 0 0 1.5px #b4231899;
   color: var(--peligro);
 }
 
@@ -981,7 +991,7 @@ img {
   gap: 1rem;
   align-items: center;
   justify-content: space-between;
-  padding: 1rem max(1rem, calc((100% - 1180px) / 2 + 1rem));
+  padding: 0.85rem max(1rem, calc((100% - 1180px) / 2 + 1rem));
   animation: bajar 0.4s var(--suave) both, latido 1.5s ease-in-out 0.4s infinite;
 }
 .alarma--critica {
@@ -992,8 +1002,8 @@ img {
 }
 .alarma__titulo {
   font-weight: 800;
-  font-size: 1.1rem;
-  letter-spacing: 0.02em;
+  font-size: 1rem;
+  letter-spacing: 0.01em;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -1026,13 +1036,20 @@ img {
   }
 }
 .alarma__mensaje {
-  font-size: 1.05rem;
-  margin-bottom: 0.4rem;
+  font-size: 0.97rem;
+  line-height: 1.5;
+  margin-bottom: 0.35rem;
+  max-width: 78ch;
 }
 .alarma__guia,
 .alarma__nota {
-  font-size: 0.92rem;
-  margin-bottom: 0.25rem;
+  font-size: 0.88rem;
+  margin-bottom: 0.2rem;
+  max-width: 82ch;
+}
+.alarma__guia {
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--amarillo);
 }
 .alarma__nota {
   opacity: 0.9;
@@ -1089,31 +1106,36 @@ textarea {
   font-weight: 600;
   color: var(--marron);
   background: var(--blanco);
-  border: 0;
-  border-bottom: 2px solid #390f0740;
-  border-radius: 12px 12px 4px 4px;
+  border: 1.5px solid #390f0729;
+  border-radius: 12px;
   min-height: 50px;
   padding: 0.55rem 0.9rem;
   width: 100%;
+  box-shadow: 0 1px 2px #390f070d;
   transition: border-color 0.2s, box-shadow 0.2s var(--suave), background-color 0.2s;
 }
 input:not([type='checkbox']):not([type='radio']):not([type='file']):hover,
 select:hover,
 textarea:hover {
-  border-bottom-color: var(--marron-60);
+  border-color: #390f0759;
 }
 input:not([type='checkbox']):not([type='radio']):not([type='file']):focus,
 select:focus,
 textarea:focus {
   outline: none;
-  border-bottom-color: var(--marron);
-  box-shadow: 0 6px 0 -3px var(--amarillo);
+  border-color: var(--marron);
+  box-shadow: 0 0 0 4px #ffde59b3;
+}
+input::placeholder,
+textarea::placeholder {
+  color: #7a524799;
+  font-weight: 500;
 }
 .campo--error input,
 .campo--error select,
 input[aria-invalid='true'],
 select[aria-invalid='true'] {
-  border-bottom-color: var(--peligro) !important;
+  border-color: var(--peligro) !important;
   background: #fff7f6;
 }
 input[type='file'] {
@@ -1737,8 +1759,10 @@ input[type='file']::file-selector-button {
   background: var(--blanco);
   border: 1px solid var(--marron-linea);
   border-radius: 999px;
-  padding: 0.3rem 0.75rem;
-  max-width: 14rem;
+  min-height: 40px;
+  padding: 0.3rem 2rem 0.3rem 0.9rem;
+  max-width: 19rem;
+  width: auto;
 }
 .cabecera__usuario {
   display: flex;
@@ -2133,7 +2157,7 @@ textarea {
     display: none;
   }
   .cabecera__selector {
-    max-width: 11rem;
+    max-width: 14.5rem;
   }
 }
 

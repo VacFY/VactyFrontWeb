@@ -206,7 +206,7 @@ function FormularioRegistrar({ codigoInicial, onClave }: { codigoInicial: string
           id="registrar-codigo"
           etiqueta="Código del sensor"
           error={errores.codigo}
-          ayuda="El que envía el ESP32 en cada lectura (por ejemplo, 001)."
+          ayuda="El que muestra el ESP32 al encender y envía en cada lectura (por ejemplo, PER-482)."
         >
           <input
             {...ariaCampo('registrar-codigo', errores.codigo, true)}

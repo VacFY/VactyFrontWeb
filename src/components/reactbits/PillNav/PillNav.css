@@ -19,7 +19,8 @@
   display: flex;
   align-items: center;
   height: var(--nav-h);
-  background: var(--base, #000);
+  background: #390f070a;
+  box-shadow: inset 0 0 0 1px #390f071a;
   border-radius: 9999px;
 }
 
@@ -73,8 +74,8 @@
   gap: 0.4rem;
   height: 100%;
   padding: 0 var(--pill-pad-x);
-  background: var(--pill-bg, #fff);
-  color: var(--pill-text, var(--base, #000));
+  background: transparent;
+  color: var(--base, #000);
   text-decoration: none;
   border-radius: 9999px;
   box-sizing: border-box;
@@ -130,21 +131,10 @@
   line-height: 1;
 }
 
-.pill.is-active::after {
-  content: '';
-  position: absolute;
-  bottom: 3px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 6px;
-  height: 6px;
-  background: var(--base, #000);
-  border-radius: 50px;
-  z-index: 4;
-}
-
 .pill.is-active {
-  box-shadow: inset 0 0 0 2px var(--base);
+  background: var(--base, #000);
+  color: var(--pill-bg, #fff);
+  box-shadow: 0 6px 16px -8px #390f07a6;
 }
 
 .desktop-only {
